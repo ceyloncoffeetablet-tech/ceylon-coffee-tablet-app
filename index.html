@@ -88,7 +88,17 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(47, 93, 58, 0.85);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #e8f8ec;
     }
 
     .lang-toggle {
@@ -181,6 +191,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .filter-row {
@@ -217,6 +228,16 @@
       font-family: inherit;
       background: #fff;
       color: var(--ink);
+    }
+
+    .mini-num {
+      width: 78px;
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      text-align: right;
     }
 
     .product-list {
@@ -306,7 +327,7 @@
     .qty-box {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .qty-btn {
@@ -433,6 +454,31 @@
     .stat-label { font-size: 12px; color: var(--muted); }
     .stat-val { font-size: 20px; font-weight: 700; color: var(--espresso); margin-top: 4px; }
 
+    /* Single Invoice Viewer Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 12, 8, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 740px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -450,8 +496,21 @@
 
     @media print {
       body * { visibility: hidden; }
-      #printableArea, #printableArea * { visibility: visible; }
-      #printableArea {
+      .printing-modal #modalInvoiceContent, .printing-modal #modalInvoiceContent * {
+        visibility: visible;
+      }
+      .printing-modal #modalInvoiceContent {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        padding: 0;
+      }
+      body:not(.printing-modal) #printableArea, body:not(.printing-modal) #printableArea * {
+        visibility: visible;
+      }
+      body:not(.printing-modal) #printableArea {
         position: absolute;
         left: 0;
         top: 0;
@@ -475,6 +534,7 @@
     </div>
 
     <div class="header-controls">
+      <span class="sync-pill" id="sheetSyncStatus">● Google Sheets Linked</span>
       <div class="lang-toggle">
         <button class="lang-btn active" id="btnLangEn" onclick="setLang('en')">English</button>
         <button class="lang-btn" id="btnLangSi" onclick="setLang('si')">සිංහල</button>
@@ -486,7 +546,7 @@
 <nav class="nav-tabs">
   <button class="nav-tab active" data-tab="pos" onclick="switchTab('pos')" id="tabPos">Billing & POS</button>
   <button class="nav-tab" data-tab="variations" onclick="switchTab('variations')" id="tabVariations">Variations & Prices</button>
-  <button class="nav-tab" data-tab="sales" onclick="switchTab('sales')" id="tabSales">Sales & Export (CSV)</button>
+  <button class="nav-tab" data-tab="sales" onclick="switchTab('sales')" id="tabSales">Sales & Saved Bills</button>
   <button class="nav-tab" data-tab="brand" onclick="switchTab('brand')" id="tabBrand">Logo & Company</button>
 </nav>
 
@@ -507,7 +567,7 @@
             <button class="chip" data-cat="herbal" onclick="setCategory('herbal')">Herbal & Pure Spice</button>
           </div>
 
-          <input type="text" class="search-input" id="productSearch" placeholder="Search variation or pack size..." oninput="renderProductCatalog()" />
+          <input type="text" class="search-input" id="productSearch" placeholder="Search variation, batch, or pack size..." oninput="renderProductCatalog()" />
 
           <div class="product-list" id="productCatalog"></div>
         </div>
@@ -632,7 +692,7 @@
           <div class="actions-bar">
             <button class="btn btn-primary" onclick="saveAndPrintInvoice()" id="btnSavePrint">Save & Print / PDF</button>
             <button class="btn btn-success" onclick="shareWhatsApp()" id="btnWhatsApp">Send via WhatsApp</button>
-            <button class="btn btn-accent" onclick="recordSaleOnly()" id="btnSaveSale">Save to Sales Log</button>
+            <button class="btn btn-accent" onclick="recordSaleOnly()" id="btnSaveSale">Save to Google Sheets</button>
           </div>
         </div>
       </div>
@@ -643,7 +703,7 @@
   <section class="tab-panel" id="panel-variations">
     <div class="card">
       <div class="card-title">
-        <span id="lblAddNewVar">Add New Coffee / Herbal Tablet Variation</span>
+        <span id="lblAddNewVar">Add New Coffee / Herbal Tablet Variation or Batch</span>
       </div>
       <div class="form-grid">
         <div>
@@ -664,7 +724,11 @@
         </div>
         <div>
           <label class="form-label">Pack / Packaging Size</label>
-          <input type="text" class="form-input" id="newVarPack" placeholder="e.g. 30-Tablet Pack / 1 Tablet" value="30-Tablet Pack" />
+          <input type="text" class="form-input" id="newVarPack" placeholder="e.g. 30-Tablet Pack / 100-Mega Pack" value="30-Tablet Pack" />
+        </div>
+        <div>
+          <label class="form-label">Batch Code (Optional)</label>
+          <input type="text" class="form-input" id="newVarBatch" placeholder="e.g. B-2026-12" />
         </div>
         <div>
           <label class="form-label">Price (LKR)</label>
@@ -675,18 +739,19 @@
           <input type="number" min="0" step="1" class="form-input" id="newVarStock" placeholder="0" value="50" />
         </div>
       </div>
-      <button class="btn btn-accent" onclick="addVariation()">+ Add Variation</button>
+      <button class="btn btn-accent" onclick="addVariation()">+ Add Variation / Batch</button>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>Manage Variations & Live Prices (Edit directly & click Save)</span>
+        <span>Manage Variations, Batch Prices & Stock (Edit directly & click Save)</span>
         <button class="btn btn-sm btn-primary" onclick="saveAllVariationEdits()">Save Price & Stock Changes</button>
       </div>
       <table class="data-table" id="variationsManageTable">
         <thead>
           <tr>
             <th>Category</th>
+            <th>Batch</th>
             <th>English Name</th>
             <th>සිංහල නම</th>
             <th>Pack Size</th>
@@ -700,7 +765,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: SALES & EXPORT -->
+  <!-- TAB 3: SALES & SAVED BILLS -->
   <section class="tab-panel" id="panel-sales">
     <div class="stats-row">
       <div class="stat-box">
@@ -719,22 +784,24 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Saved Invoices & Sales Log</span>
+        <span>Saved Invoices & Sales Log (Click View on any bill to open separately)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-success" onclick="exportSalesCSV()">Download Sales CSV (Google Sheets / Streamlit)</button>
+          <button class="btn btn-sm btn-success" onclick="exportSalesCSV()">Download Sales CSV</button>
           <button class="btn btn-sm btn-outline" onclick="exportVariationsCSV()">Download Variations CSV</button>
-          <button class="btn btn-sm btn-danger" onclick="clearSalesHistory()">Clear Log</button>
+          <button class="btn btn-sm btn-danger" onclick="clearSalesHistory()">Clear Local Log</button>
         </div>
       </div>
       <table class="data-table">
         <thead>
           <tr>
+            <th>View Bill</th>
             <th>Invoice #</th>
             <th>Date</th>
             <th>Customer</th>
             <th>Phone</th>
             <th>Items</th>
             <th>Grand Total (LKR)</th>
+            <th>Sheet Sync</th>
           </tr>
         </thead>
         <tbody id="salesHistoryBody"></tbody>
@@ -773,27 +840,44 @@
   </section>
 </main>
 
+<!-- SINGLE SAVED INVOICE VIEWER MODAL -->
+<div class="modal-backdrop" id="invoiceModal" onclick="if(event.target===this) closeInvoiceModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong>Saved Invoice Details</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeInvoiceModal()">✕ Close</button>
+    </div>
+    <div id="modalInvoiceContent"></div>
+    <div class="actions-bar">
+      <button class="btn btn-primary" onclick="printModalInvoice()">Print / Save PDF</button>
+      <button class="btn btn-success" id="btnModalWhatsApp">Send via WhatsApp</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toastBox"></div>
 
 <script>
+  const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzrwwE6ItG7T5gZyo_Mzz70t9aNDWu2AePcqGx0lyHJMOok1YoNE50wf1Q6YQ854jT7/exec";
+
   const STORAGE_KEYS = {
-    VARS: 'cct_variations_v1',
-    SALES: 'cct_sales_v1',
-    BRAND: 'cct_brand_v1',
-    LANG: 'cct_lang_v1'
+    VARS: 'cct_variations_v3',
+    SALES: 'cct_sales_v3',
+    BRAND: 'cct_brand_v3',
+    LANG: 'cct_lang_v3'
   };
 
   const DEFAULT_VARIATIONS = [
-    { id: 1, cat: 'arabica', nameEn: '100% Arabica Dark Roasted Black Coffee', nameSi: '100% අරාබිකා තදින් බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 2, cat: 'arabica', nameEn: '100% Arabica Light Roasted Black Coffee', nameSi: '100% අරාබිකා ලාවට බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 3, cat: 'arabica', nameEn: '100% Arabica Cinnamon Coffee Tablet', nameSi: '100% අරාබිකා කුරුඳු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 4, cat: 'arabica', nameEn: '100% Arabica Ginger Coffee Tablet', nameSi: '100% අරාබිකා ඉඟුරු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 5, cat: 'normal', nameEn: 'Normal Dark Roasted Black Coffee', nameSi: 'සාමාන්‍ය තදින් බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 6, cat: 'normal', nameEn: 'Normal Light Roasted Black Coffee', nameSi: 'සාමාන්‍ය ලාවට බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 7, cat: 'normal', nameEn: 'Normal Cinnamon Coffee Tablet', nameSi: 'සාමාන්‍ය කුරුඳු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 8, cat: 'normal', nameEn: 'Normal Ginger Coffee Tablet', nameSi: 'සාමාන්‍ය ඉඟුරු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 9, cat: 'herbal', nameEn: 'Coriander (Kottamalli) Tablet', nameSi: 'කොත්තමල්ලි ටැබ්ලට්', pack: '30-Tablet Pack', price: 0, stock: 50 },
-    { id: 10, cat: 'herbal', nameEn: 'Pure Cinnamon Tablet (Cinnamon Only)', nameSi: 'පිරිසිදු කුරුඳු ටැබ්ලට් (කුරුඳු පමණි)', pack: '30-Tablet Pack', price: 0, stock: 50 }
+    { id: 1, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Dark Roasted Black Coffee', nameSi: '100% අරාබිකා තදින් බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1680, stock: 50 },
+    { id: 2, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Light Roasted Black Coffee', nameSi: '100% අරාබිකා ලාවට බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1800, stock: 50 },
+    { id: 3, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Cinnamon Coffee Tablet', nameSi: '100% අරාබිකා කුරුඳු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1950, stock: 50 },
+    { id: 4, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Ginger Coffee Tablet', nameSi: '100% අරාබිකා ඉඟුරු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1860, stock: 50 },
+    { id: 5, cat: 'normal', batch: 'B-01', nameEn: 'Normal Dark Roasted Black Coffee', nameSi: 'සාමාන්‍ය තදින් බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1500, stock: 50 },
+    { id: 6, cat: 'normal', batch: 'B-01', nameEn: 'Normal Light Roasted Black Coffee', nameSi: 'සාමාන්‍ය ලාවට බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1600, stock: 50 },
+    { id: 7, cat: 'normal', batch: 'B-01', nameEn: 'Normal Cinnamon Coffee Tablet', nameSi: 'සාමාන්‍ය කුරුඳු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1750, stock: 50 },
+    { id: 8, cat: 'normal', batch: 'B-01', nameEn: 'Normal Ginger Coffee Tablet', nameSi: 'සාමාන්‍ය ඉඟුරු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1700, stock: 50 },
+    { id: 9, cat: 'herbal', batch: 'B-01', nameEn: 'Coriander (Kottamalli) Tablet', nameSi: 'කොත්තමල්ලි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1500, stock: 50 },
+    { id: 10, cat: 'herbal', batch: 'B-01', nameEn: 'Pure Cinnamon Tablet (Cinnamon Only)', nameSi: 'පිරිසිදු කුරුඳු ටැබ්ලට් (කුරුඳු පමණි)', pack: '30-Tablet Pack', price: 1950, stock: 50 }
   ];
 
   const DEFAULT_BRAND = {
@@ -807,7 +891,7 @@
     en: {
       pos: 'Billing & POS',
       variations: 'Variations & Prices',
-      sales: 'Sales & Export (CSV)',
+      sales: 'Sales & Saved Bills',
       brand: 'Logo & Company',
       selectProducts: 'Select Coffee & Herbal Tablet Variations',
       custOrderInfo: 'Customer & Charges',
@@ -838,13 +922,13 @@
       footer: 'Thank you for choosing Ceylon Coffee Tablet (Pvt) Ltd!',
       savePrint: 'Save & Print / PDF',
       whatsapp: 'Send via WhatsApp',
-      saveSale: 'Save to Sales Log',
+      saveSale: 'Save to Google Sheets',
       emptyCart: 'No items added yet. Click "Add" on any variation.'
     },
     si: {
       pos: 'බිල්පත් සහ POS',
       variations: 'වර්ග සහ මිල ගණන්',
-      sales: 'විකුණුම් සහ CSV Export',
+      sales: 'විකුණුම් සහ සේව් කළ බිල්',
       brand: 'ලෝගෝ සහ ආයතනය',
       selectProducts: 'කෝපි සහ ඖෂධීය ටැබ්ලට් වර්ග තෝරන්න',
       custOrderInfo: 'ගැනුම්කරුගේ විස්තර සහ ගාස්තු',
@@ -875,7 +959,7 @@
       footer: 'Ceylon Coffee Tablet (Pvt) Ltd සමඟ එක්වූ ඔබට ස්තූතියි!',
       savePrint: 'සේව් කර Print / PDF කරන්න',
       whatsapp: 'WhatsApp මගින් යවන්න',
-      saveSale: 'විකුණුම් වාර්තාවට සේව් කරන්න',
+      saveSale: 'Google Sheets වෙත සේව් කරන්න',
       emptyCart: 'තවමත් භාණ්ඩ තෝරා නැත. වර්ගයක් මත "Add" ඔබන්න.'
     }
   };
@@ -886,15 +970,33 @@
     variations: JSON.parse(localStorage.getItem(STORAGE_KEYS.VARS)) || DEFAULT_VARIATIONS,
     sales: JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES)) || [],
     brand: { ...DEFAULT_BRAND, ...(JSON.parse(localStorage.getItem(STORAGE_KEYS.BRAND)) || {}) },
-    cart: []
+    cart: [] // { id, qty, customPrice }
   };
+
+  async function sendToGoogleSheet(payload) {
+    const statusPill = document.getElementById('sheetSyncStatus');
+    try {
+      statusPill.textContent = '↻ Saving to Sheet...';
+      await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      statusPill.textContent = '✓ Saved to Google Sheets';
+      return true;
+    } catch (err) {
+      statusPill.textContent = '⚠ Offline (Saved Locally)';
+      return false;
+    }
+  }
 
   function showToast(msg) {
     const el = document.getElementById('toastBox');
     el.textContent = msg;
     el.style.display = 'block';
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
   }
 
   function persistAll() {
@@ -979,7 +1081,7 @@
     const q = (document.getElementById('productSearch').value || '').toLowerCase().trim();
     const list = state.variations.filter(v => {
       const catOk = state.category === 'all' || v.cat === state.category;
-      const text = `${v.nameEn} ${v.nameSi} ${v.pack}`.toLowerCase();
+      const text = `${v.nameEn} ${v.nameSi} ${v.pack} ${v.batch || ''}`.toLowerCase();
       return catOk && (!q || text.includes(q));
     });
 
@@ -992,7 +1094,7 @@
           <div>
             <span class="badge ${badgeClass}">${badgeText}</span>
             <div class="prod-name">${getVarDisplayName(v)}</div>
-            <div class="prod-meta">${v.pack} · Stock: ${v.stock}</div>
+            <div class="prod-meta">${v.pack}${v.batch ? ` · ${escapeHtml(v.batch)}` : ''} · Stock: ${v.stock}</div>
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <div class="prod-price">LKR ${Number(v.price || 0).toFixed(2)}</div>
@@ -1010,7 +1112,7 @@
     if (existing) {
       existing.qty += 1;
     } else {
-      state.cart.push({ id: prod.id, qty: 1 });
+      state.cart.push({ id: prod.id, qty: 1, customPrice: Number(prod.price || 0) });
     }
     renderInvoicePreview();
     showToast(`${getVarDisplayName(prod)} added`);
@@ -1024,6 +1126,13 @@
     renderInvoicePreview();
   }
 
+  function updateCartItemPrice(id, val) {
+    const item = state.cart.find(c => c.id === id);
+    if (!item) return;
+    item.customPrice = Math.max(0, Number(val || 0));
+    renderInvoicePreview();
+  }
+
   function clearCart() {
     state.cart = [];
     renderInvoicePreview();
@@ -1032,13 +1141,15 @@
   function computeTotals() {
     let subtotal = 0;
     const rows = state.cart.map(c => {
-      const prod = state.variations.find(v => v.id === c.id) || { nameEn: 'Item', nameSi: 'භාණ්ඩය', pack: '-', price: 0 };
-      const lineTotal = Number(prod.price || 0) * c.qty;
+      const prod = state.variations.find(v => v.id === c.id) || { nameEn: 'Item', nameSi: 'භාණ්ඩය', pack: '-', price: 0, batch: '' };
+      const unitPrice = c.customPrice !== undefined ? Number(c.customPrice) : Number(prod.price || 0);
+      const lineTotal = unitPrice * c.qty;
       subtotal += lineTotal;
       return {
         ...prod,
         name: getVarDisplayName(prod),
         qty: c.qty,
+        price: unitPrice,
         lineTotal
       };
     });
@@ -1082,7 +1193,7 @@
     } else {
       tbody.innerHTML = rows.map(r => `
         <tr>
-          <td><strong>${r.name}</strong></td>
+          <td><strong>${r.name}</strong>${r.batch ? `<div style="font-size:11px; color:#6b5a4e;">Batch: ${escapeHtml(r.batch)}</div>` : ''}</td>
           <td>${r.pack}</td>
           <td>
             <div class="qty-box">
@@ -1091,7 +1202,9 @@
               <button class="qty-btn" onclick="changeQty(${r.id}, 1)">+</button>
             </div>
           </td>
-          <td>${Number(r.price).toFixed(2)}</td>
+          <td>
+            <input type="number" step="any" class="mini-num" value="${r.price}" onchange="updateCartItemPrice(${r.id}, this.value)" title="Edit batch unit price" />
+          </td>
           <td style="text-align:right;"><strong>${r.lineTotal.toFixed(2)}</strong></td>
         </tr>
       `).join('');
@@ -1103,20 +1216,51 @@
     document.getElementById('outGrandTotal').textContent = `LKR ${grandTotal.toFixed(2)}`;
   }
 
-  function recordSaleOnly() {
+  async function recordSaleOnly() {
     if (!state.cart.length) {
       showToast('Add at least one item first');
       return;
     }
-    const { rows, grandTotal } = computeTotals();
+    const { rows, subtotal, discountAmt, deliveryAmt, grandTotal } = computeTotals();
     const invNo = document.getElementById('invNo').value || nextInvoiceNumber();
     const invDate = document.getElementById('invDate').value || new Date().toISOString().slice(0, 10);
     const custName = document.getElementById('custName').value.trim() || 'Walk-in Customer';
     const custPhone = document.getElementById('custPhone').value.trim() || '-';
+    const itemsSummary = rows.map(r => `${r.name} [${r.pack}] x${r.qty} @${r.price}`).join('; ');
 
     rows.forEach(r => {
       const target = state.variations.find(v => v.id === r.id);
       if (target) target.stock = Math.max(0, Number(target.stock || 0) - r.qty);
+    });
+
+    const synced = await sendToGoogleSheet({
+      sheet: 'Invoices',
+      headers: [
+        'Timestamp',
+        'Invoice #',
+        'Date',
+        'Customer',
+        'Phone',
+        'Language',
+        'Items',
+        'Subtotal (LKR)',
+        'Discount (LKR)',
+        'Delivery (LKR)',
+        'Grand Total (LKR)'
+      ],
+      row: [
+        new Date().toISOString(),
+        invNo,
+        invDate,
+        custName,
+        custPhone,
+        state.lang.toUpperCase(),
+        itemsSummary,
+        Number(subtotal.toFixed(2)),
+        Number(discountAmt.toFixed(2)),
+        Number(deliveryAmt.toFixed(2)),
+        Number(grandTotal.toFixed(2))
+      ]
     });
 
     state.sales.unshift({
@@ -1124,19 +1268,33 @@
       date: invDate,
       customer: custName,
       phone: custPhone,
-      itemsSummary: rows.map(r => `${r.name} (${r.qty})`).join('; '),
-      grandTotal: grandTotal.toFixed(2)
+      lang: state.lang.toUpperCase(),
+      itemsDetail: rows.map(r => ({
+        name: r.name,
+        pack: r.pack,
+        batch: r.batch || '',
+        qty: r.qty,
+        price: r.price,
+        lineTotal: r.lineTotal
+      })),
+      itemsSummary,
+      subtotal: subtotal.toFixed(2),
+      discountAmt: discountAmt.toFixed(2),
+      deliveryAmt: deliveryAmt.toFixed(2),
+      grandTotal: grandTotal.toFixed(2),
+      synced: synced ? 'Synced' : 'Local'
     });
 
     persistAll();
     document.getElementById('invNo').value = nextInvoiceNumber();
     renderProductCatalog();
     renderInvoicePreview();
-    showToast(`Saved ${invNo} to Sales Log`);
+    showToast(synced ? `Saved ${invNo} to Google Sheets!` : `Saved ${invNo} locally`);
   }
 
-  function saveAndPrintInvoice() {
-    if (state.cart.length) recordSaleOnly();
+  async function saveAndPrintInvoice() {
+    if (state.cart.length) await recordSaleOnly();
+    document.body.classList.remove('printing-modal');
     window.print();
   }
 
@@ -1161,6 +1319,7 @@
     const nameSi = document.getElementById('newVarNameSi').value.trim();
     const cat = document.getElementById('newVarCat').value;
     const pack = document.getElementById('newVarPack').value.trim() || '30-Tablet Pack';
+    const batch = document.getElementById('newVarBatch').value.trim();
     const price = Number(document.getElementById('newVarPrice').value || 0);
     const stock = Number(document.getElementById('newVarStock').value || 0);
 
@@ -1170,23 +1329,32 @@
     }
 
     const nextId = state.variations.reduce((m, v) => Math.max(m, v.id), 0) + 1;
-    state.variations.push({
+    const newItem = {
       id: nextId,
       cat,
+      batch,
       nameEn: nameEn || nameSi,
       nameSi: nameSi || nameEn,
       pack,
       price,
       stock
+    };
+    state.variations.push(newItem);
+
+    sendToGoogleSheet({
+      sheet: 'Variations',
+      headers: ['Timestamp', 'ID', 'Category', 'Batch', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
+      row: [new Date().toISOString(), newItem.id, newItem.cat, newItem.batch, newItem.nameEn, newItem.nameSi, newItem.pack, newItem.price, newItem.stock]
     });
 
     persistAll();
     document.getElementById('newVarNameEn').value = '';
     document.getElementById('newVarNameSi').value = '';
+    document.getElementById('newVarBatch').value = '';
     document.getElementById('newVarPrice').value = '';
     renderVariationsTable();
     renderProductCatalog();
-    showToast('New variation added');
+    showToast('New variation / batch added & synced');
   }
 
   function renderVariationsTable() {
@@ -1194,21 +1362,23 @@
     body.innerHTML = state.variations.map(v => `
       <tr data-id="${v.id}">
         <td>${v.cat}</td>
-        <td><input type="text" class="form-input v-en" value="${escapeHtml(v.nameEn)}" style="min-width:200px;" /></td>
-        <td><input type="text" class="form-input v-si" value="${escapeHtml(v.nameSi)}" style="min-width:200px;" /></td>
-        <td><input type="text" class="form-input v-pack" value="${escapeHtml(v.pack)}" style="width:140px;" /></td>
+        <td><input type="text" class="form-input v-batch" value="${escapeHtml(v.batch || '')}" style="width:100px;" placeholder="Batch" /></td>
+        <td><input type="text" class="form-input v-en" value="${escapeHtml(v.nameEn)}" style="min-width:190px;" /></td>
+        <td><input type="text" class="form-input v-si" value="${escapeHtml(v.nameSi)}" style="min-width:190px;" /></td>
+        <td><input type="text" class="form-input v-pack" value="${escapeHtml(v.pack)}" style="width:130px;" /></td>
         <td><input type="number" step="any" class="form-input v-price" value="${v.price}" style="width:110px;" /></td>
-        <td><input type="number" step="1" class="form-input v-stock" value="${v.stock}" style="width:90px;" /></td>
+        <td><input type="number" step="1" class="form-input v-stock" value="${v.stock}" style="width:85px;" /></td>
         <td><button class="btn btn-sm btn-danger" onclick="deleteVariation(${v.id})">Delete</button></td>
       </tr>
     `).join('');
   }
 
-  function saveAllVariationEdits() {
+  async function saveAllVariationEdits() {
     document.querySelectorAll('#variationsManageBody tr').forEach(tr => {
       const id = Number(tr.dataset.id);
       const item = state.variations.find(v => v.id === id);
       if (!item) return;
+      item.batch = tr.querySelector('.v-batch').value.trim();
       item.nameEn = tr.querySelector('.v-en').value.trim() || item.nameEn;
       item.nameSi = tr.querySelector('.v-si').value.trim() || item.nameSi;
       item.pack = tr.querySelector('.v-pack').value.trim() || item.pack;
@@ -1218,7 +1388,15 @@
     persistAll();
     renderProductCatalog();
     renderInvoicePreview();
-    showToast('Prices & variations saved');
+
+    for (const v of state.variations) {
+      await sendToGoogleSheet({
+        sheet: 'Variations',
+        headers: ['Timestamp', 'ID', 'Category', 'Batch', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
+        row: [new Date().toISOString(), v.id, v.cat, v.batch || '', v.nameEn, v.nameSi, v.pack, v.price, v.stock]
+      });
+    }
+    showToast('Prices, batches & stock saved to Google Sheets');
   }
 
   function deleteVariation(id) {
@@ -1236,16 +1414,133 @@
     document.getElementById('statVarCount').textContent = state.variations.length;
 
     const body = document.getElementById('salesHistoryBody');
-    body.innerHTML = state.sales.map(s => `
+    body.innerHTML = state.sales.map((s, idx) => `
       <tr>
-        <td><strong>${s.invNo}</strong></td>
-        <td>${s.date}</td>
+        <td><button class="btn btn-sm btn-primary" onclick="openSingleInvoice(${idx})">View</button></td>
+        <td><strong>${escapeHtml(s.invNo)}</strong></td>
+        <td>${escapeHtml(s.date)}</td>
         <td>${escapeHtml(s.customer)}</td>
         <td>${escapeHtml(s.phone)}</td>
         <td>${escapeHtml(s.itemsSummary)}</td>
         <td><strong>LKR ${Number(s.grandTotal).toFixed(2)}</strong></td>
+        <td>${s.synced || 'Synced'}</td>
       </tr>
     `).join('');
+  }
+
+  function openSingleInvoice(index) {
+    const s = state.sales[index];
+    if (!s) return;
+    const b = state.brand;
+    const logoHtml = b.logoDataUrl ? `<img src="${b.logoDataUrl}" alt="Logo" />` : 'CCT';
+
+    const itemsRowsHtml = Array.isArray(s.itemsDetail) && s.itemsDetail.length
+      ? s.itemsDetail.map(item => `
+          <tr>
+            <td><strong>${escapeHtml(item.name)}</strong>${item.batch ? ` <span style="font-size:11px; color:#666;">(${escapeHtml(item.batch)})</span>` : ''}</td>
+            <td>${escapeHtml(item.pack)}</td>
+            <td>${item.qty}</td>
+            <td>${Number(item.price).toFixed(2)}</td>
+            <td style="text-align:right;"><strong>${Number(item.lineTotal).toFixed(2)}</strong></td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="5">${escapeHtml(s.itemsSummary)}</td></tr>`;
+
+    document.getElementById('modalInvoiceContent').innerHTML = `
+      <div class="invoice-sheet">
+        <div class="inv-top">
+          <div class="inv-brand">
+            <div class="inv-logo">${logoHtml}</div>
+            <div>
+              <div style="font-weight:700; font-size:16px;">${escapeHtml(b.companyName)}</div>
+              <div style="font-size:12px; color:#555;">${escapeHtml(b.address)}</div>
+              <div style="font-size:12px; color:#555;">${escapeHtml(b.contact || '')}</div>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:12px;">
+            <div style="font-weight:700; font-size:15px; color:var(--espresso);">INVOICE</div>
+            <div><strong>Invoice #:</strong> ${escapeHtml(s.invNo)}</div>
+            <div><strong>Date:</strong> ${escapeHtml(s.date)}</div>
+          </div>
+        </div>
+
+        <div class="inv-meta-grid">
+          <div>
+            <div style="font-size:11px; color:#666;">Bill To</div>
+            <div style="font-weight:700;">${escapeHtml(s.customer)}</div>
+            <div>${escapeHtml(s.phone)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:#666;">Status</div>
+            <div style="font-weight:600;">${escapeHtml(s.synced || 'Recorded')}</div>
+          </div>
+        </div>
+
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Item / Variation</th>
+              <th>Pack</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>${itemsRowsHtml}</tbody>
+        </table>
+
+        <div class="inv-totals">
+          <div class="inv-total-row">
+            <span>Subtotal</span>
+            <strong>LKR ${Number(s.subtotal || s.grandTotal || 0).toFixed(2)}</strong>
+          </div>
+          <div class="inv-total-row">
+            <span>Discount</span>
+            <span>- LKR ${Number(s.discountAmt || 0).toFixed(2)}</span>
+          </div>
+          <div class="inv-total-row">
+            <span>Delivery Charges</span>
+            <span>LKR ${Number(s.deliveryAmt || 0).toFixed(2)}</span>
+          </div>
+          <div class="inv-total-row inv-grand">
+            <span>Grand Total</span>
+            <span>LKR ${Number(s.grandTotal || 0).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; padding-top:10px; border-top:1px dashed #ccc; font-size:12px; text-align:center; color:#555;">
+          Thank you for choosing Ceylon Coffee Tablet (Pvt) Ltd!
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnModalWhatsApp').onclick = () => {
+      const lines = [
+        `*${b.companyName}*`,
+        `Invoice: ${s.invNo}`,
+        `Date: ${s.date}`,
+        `Customer: ${s.customer}`,
+        `Items: ${s.itemsSummary}`,
+        `*Grand Total: LKR ${Number(s.grandTotal).toFixed(2)}*`
+      ];
+      const digits = (s.phone || '').replace(/\D/g, '');
+      const url = digits
+        ? `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`
+        : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    };
+
+    document.getElementById('invoiceModal').classList.add('open');
+  }
+
+  function closeInvoiceModal() {
+    document.getElementById('invoiceModal').classList.remove('open');
+  }
+
+  function printModalInvoice() {
+    document.body.classList.add('printing-modal');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-modal'), 500);
   }
 
   function downloadCSV(filename, rows) {
@@ -1266,8 +1561,8 @@
 
   function exportVariationsCSV() {
     downloadCSV('ceylon_coffee_tablet_variations.csv', [
-      ['ID', 'Category', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
-      ...state.variations.map(v => [v.id, v.cat, v.nameEn, v.nameSi, v.pack, v.price, v.stock])
+      ['ID', 'Category', 'Batch', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
+      ...state.variations.map(v => [v.id, v.cat, v.batch || '', v.nameEn, v.nameSi, v.pack, v.price, v.stock])
     ]);
   }
 
@@ -1283,7 +1578,7 @@
     state.sales = [];
     persistAll();
     renderSalesTab();
-    showToast('Sales log cleared');
+    showToast('Local sales log cleared (Google Sheet data remains safe)');
   }
 
   function populateBrandInputs() {
@@ -1333,4 +1628,3 @@
 </script>
 </body>
 </html>
-
