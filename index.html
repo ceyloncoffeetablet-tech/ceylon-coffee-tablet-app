@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ceylon Coffee Tablet | Management</title>
-
 <style>
 :root {
     --green: #173d2d;
@@ -17,1007 +16,549 @@
     --muted: #829087;
     --border: #e7ebe6;
 }
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-}
-
-.app {
-    display: flex;
-    min-height: 100vh;
-}
-
-/* SIDEBAR */
-
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:Arial,sans-serif; background:var(--bg); color:var(--text); }
+.app { display:flex; min-height:100vh; }
 .sidebar {
-    width: 250px;
-    background: var(--dark);
-    color: white;
-    padding: 25px 16px;
-    position: fixed;
-    height: 100vh;
-    overflow-y: auto;
+    width:250px; background:var(--dark); color:white;
+    padding:25px 16px; position:fixed; height:100vh; overflow-y:auto;
 }
-
-.logo {
-    font-size: 23px;
-    font-weight: bold;
-    color: var(--gold);
-    margin-bottom: 5px;
-}
-
-.company {
-    font-size: 11px;
-    color: #b7c5bb;
-    margin-bottom: 35px;
-}
-
-.menu-title {
-    font-size: 10px;
-    color: #8ca397;
-    margin: 25px 10px 10px;
-    letter-spacing: 1px;
-}
-
+.logo { font-size:23px; font-weight:bold; color:var(--gold); margin-bottom:5px; }
+.company { font-size:11px; color:#b7c5bb; margin-bottom:35px; }
+.menu-title { font-size:10px; color:#8ca397; margin:25px 10px 10px; letter-spacing:1px; }
 .menu-item {
-    padding: 13px;
-    border-radius: 9px;
-    margin: 5px 0;
-    cursor: pointer;
-    color: #d4dfd7;
-    font-size: 14px;
-    transition: .2s;
+    padding:13px; border-radius:9px; margin:5px 0; cursor:pointer;
+    color:#d4dfd7; font-size:14px; transition:.2s;
 }
-
-.menu-item:hover,
-.menu-item.active {
-    background: #315642;
-    color: white;
-}
-
-/* MAIN */
-
-.main {
-    margin-left: 250px;
-    width: calc(100% - 250px);
-    padding: 28px;
-}
-
+.menu-item:hover,.menu-item.active { background:#315642; color:white; }
+.main { margin-left:250px; width:calc(100% - 250px); padding:28px; }
 .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-    gap: 15px;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:30px; flex-wrap:wrap; gap:15px;
 }
-
-.page-title {
-    font-size: 26px;
-    font-weight: bold;
-    color: var(--green);
-}
-
-.page-subtitle {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-.status {
-    background: #e2f2e7;
-    color: #247443;
-    padding: 9px 15px;
-    border-radius: 20px;
-    font-size: 12px;
-}
-
-/* CARDS */
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 17px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-}
-
-.card-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 13px;
-}
-
-.card-value {
-    font-size: 25px;
-    font-weight: bold;
-    color: var(--green);
-}
-
-.card-icon {
-    font-size: 22px;
-    margin-bottom: 12px;
-}
-
-/* CONTENT */
-
-.panel {
-    background: white;
-    padding: 23px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    margin-bottom: 22px;
-}
-
+.page-title { font-size:26px; font-weight:bold; color:var(--green); }
+.page-subtitle { color:var(--muted); font-size:13px; margin-top:6px; }
+.status { background:#e2f2e7; color:#247443; padding:9px 15px; border-radius:20px; font-size:12px; }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:17px; margin-bottom:25px; }
+.card { background:white; border:1px solid var(--border); border-radius:14px; padding:22px; }
+.card-label { font-size:12px; color:var(--muted); margin-bottom:13px; }
+.card-value { font-size:25px; font-weight:bold; color:var(--green); }
+.card-icon { font-size:22px; margin-bottom:12px; }
+.panel { background:white; padding:23px; border-radius:14px; border:1px solid var(--border); margin-bottom:22px; }
 .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    gap: 12px;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:20px; flex-wrap:wrap; gap:12px;
 }
-
-.panel-title {
-    font-size: 17px;
-    font-weight: bold;
-    color: var(--green);
-}
-
-/* BUTTONS */
-
+.panel-title { font-size:17px; font-weight:bold; color:var(--green); }
 .btn {
-    border: none;
-    background: var(--green);
-    color: white;
-    padding: 11px 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
+    border:none; background:var(--green); color:white; padding:11px 18px;
+    border-radius:8px; cursor:pointer; font-size:13px;
 }
-
-.btn:hover {
-    background: #285a40;
+.btn:hover { background:#285a40; }
+.btn-gold { background:var(--gold); color:#172b20; font-weight:bold; }
+.btn:disabled { opacity:.55; cursor:not-allowed; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:600px; }
+th { background:#f5f7f4; text-align:left; padding:14px; font-size:12px; color:#65736a; }
+td { padding:15px 14px; border-bottom:1px solid var(--border); font-size:13px; }
+.badge { padding:6px 10px; border-radius:20px; font-size:11px; background:#e4f3e7; color:#26713e; }
+.form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+.form-group label { display:block; font-size:12px; margin-bottom:8px; color:#68766c; }
+.form-group input,.form-group select {
+    width:100%; padding:12px; border:1px solid var(--border);
+    border-radius:8px; outline:none; background:white; font-size:14px;
 }
+.form-group input:focus,.form-group select:focus { border-color:var(--gold); }
+.hidden { display:none; }
+.footer { color:#929d95; font-size:11px; text-align:center; padding:25px; }
 
-.btn-gold {
-    background: var(--gold);
-    color: #172b20;
-    font-weight: bold;
+.pos-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:18px; }
+.pos-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.pos-fields .full { grid-column:1/-1; }
+.pos-input { width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:14px; }
+.pos-summary { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.pos-total { font-size:21px; font-weight:bold; color:var(--green); }
+.pos-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; }
+.pos-message { padding:12px 14px; margin-bottom:16px; border-radius:8px; font-size:13px; }
+@media(max-width:900px) {
+    .cards { grid-template-columns:repeat(2,1fr); }
+    .pos-grid { grid-template-columns:1fr; }
 }
-
-/* TABLE */
-
-.table-wrap {
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 600px;
-}
-
-th {
-    background: #f5f7f4;
-    text-align: left;
-    padding: 14px;
-    font-size: 12px;
-    color: #65736a;
-}
-
-td {
-    padding: 15px 14px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-}
-
-.badge {
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    background: #e4f3e7;
-    color: #26713e;
-}
-
-/* PRODUCT FORM */
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 12px;
-    margin-bottom: 8px;
-    color: #68766c;
-}
-
-.form-group input,
-.form-group select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    outline: none;
-    background: white;
-    font-size: 14px;
-}
-
-.form-group input:focus,
-.form-group select:focus {
-    border-color: var(--gold);
-}
-
-.hidden {
-    display: none;
-}
-
-.footer {
-    color: #929d95;
-    font-size: 11px;
-    text-align: center;
-    padding: 25px;
-}
-
-/* MOBILE */
-
-@media(max-width: 900px) {
-    .cards {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media(max-width: 650px) {
-    .sidebar {
-        width: 65px;
-        padding: 15px 7px;
-    }
-
-    .logo {
-        font-size: 12px;
-        text-align: center;
-    }
-
-    .company,
-    .menu-title {
-        display: none;
-    }
-
-    .menu-item {
-        font-size: 10px;
-        text-align: center;
-        padding: 12px 3px;
-        overflow: hidden;
-    }
-
-    .main {
-        margin-left: 65px;
-        width: calc(100% - 65px);
-        padding: 15px;
-    }
-
-    .cards {
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-    }
-
-    .card {
-        padding: 14px;
-    }
-
-    .card-value {
-        font-size: 18px;
-    }
-
-    .page-title {
-        font-size: 21px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
+@media(max-width:650px) {
+    .sidebar { width:65px; padding:15px 7px; }
+    .logo { font-size:12px; text-align:center; }
+    .company,.menu-title { display:none; }
+    .menu-item { font-size:10px; text-align:center; padding:12px 3px; overflow:hidden; }
+    .main { margin-left:65px; width:calc(100% - 65px); padding:15px; }
+    .cards { grid-template-columns:1fr 1fr; gap:9px; }
+    .card { padding:14px; }
+    .card-value { font-size:18px; }
+    .page-title { font-size:21px; }
+    .form-grid,.pos-fields { grid-template-columns:1fr; }
+    .pos-fields .full { grid-column:auto; }
 }
 </style>
 </head>
-
 <body>
-
 <div class="app">
-
-<!-- SIDEBAR -->
-
 <aside class="sidebar">
-
     <div class="logo">☕ CCT</div>
     <div class="company">CEYLON COFFEE TABLET</div>
-
     <div class="menu-title">MAIN MENU</div>
-
-    <div class="menu-item active" onclick="showPage('dashboard',this)">
-        🏠 Dashboard
-    </div>
-
-    <div class="menu-item" onclick="showPage('products',this)">
-        📦 Products
-    </div>
-
-    <div class="menu-item" onclick="showPage('sales',this)">
-        🛒 Sales & POS
-    </div>
-
-    <div class="menu-item" onclick="showPage('inventory',this)">
-        📊 Inventory
-    </div>
-
-    <div class="menu-item" onclick="showPage('production',this)">
-        🏭 Production
-    </div>
-
+    <div class="menu-item active" onclick="showPage('dashboard',this)">🏠 Dashboard</div>
+    <div class="menu-item" onclick="showPage('products',this)">📦 Products</div>
+    <div class="menu-item" onclick="showPage('sales',this)">🛒 Sales & POS</div>
+    <div class="menu-item" onclick="showPage('inventory',this)">📊 Inventory</div>
+    <div class="menu-item" onclick="showPage('production',this)">🏭 Production</div>
     <div class="menu-title">BUSINESS</div>
-
-    <div class="menu-item" onclick="showPage('finance',this)">
-        💰 Finance
-    </div>
-
-    <div class="menu-item" onclick="showPage('customers',this)">
-        👥 Customers
-    </div>
-
-    <div class="menu-item" onclick="showPage('suppliers',this)">
-        🚚 Suppliers
-    </div>
-
-    <div class="menu-item" onclick="showPage('reports',this)">
-        📈 Reports
-    </div>
-
-    <div class="menu-item" onclick="showPage('settings',this)">
-        ⚙️ Settings
-    </div>
-
+    <div class="menu-item" onclick="showPage('finance',this)">💰 Finance</div>
+    <div class="menu-item" onclick="showPage('customers',this)">👥 Customers</div>
+    <div class="menu-item" onclick="showPage('suppliers',this)">🚚 Suppliers</div>
+    <div class="menu-item" onclick="showPage('reports',this)">📈 Reports</div>
+    <div class="menu-item" onclick="showPage('settings',this)">⚙️ Settings</div>
 </aside>
 
-<!-- MAIN CONTENT -->
-
 <main class="main">
-
 <div class="topbar">
-
     <div>
-        <div class="page-title" id="pageTitle">
-            Business Dashboard
-        </div>
-
-        <div class="page-subtitle">
-            Ceylon Coffee Tablet (Pvt) Ltd.
-        </div>
+        <div class="page-title" id="pageTitle">Business Dashboard</div>
+        <div class="page-subtitle">Ceylon Coffee Tablet (Pvt) Ltd.</div>
     </div>
-
-    <div class="status">
-        ● Management Interface
-    </div>
-
+    <div class="status">● Management Interface</div>
 </div>
 
-<!-- DASHBOARD -->
-
 <section id="dashboard">
-
     <div class="cards">
-
-        <div class="card">
-            <div class="card-icon">💵</div>
-            <div class="card-label">Today's Revenue</div>
-            <div class="card-value">Rs. 0.00</div>
-        </div>
-
-        <div class="card">
-            <div class="card-icon">📈</div>
-            <div class="card-label">Monthly Revenue</div>
-            <div class="card-value">Rs. 0.00</div>
-        </div>
-
-        <div class="card">
-            <div class="card-icon">💸</div>
-            <div class="card-label">Monthly Expenses</div>
-            <div class="card-value">Rs. 0.00</div>
-        </div>
-
-        <div class="card">
-            <div class="card-icon">📦</div>
-            <div class="card-label">Products</div>
-            <div class="card-value">0</div>
-        </div>
-
+        <div class="card"><div class="card-icon">💵</div><div class="card-label">Today's Revenue</div><div class="card-value">Rs. 0.00</div></div>
+        <div class="card"><div class="card-icon">📈</div><div class="card-label">Monthly Revenue</div><div class="card-value">Rs. 0.00</div></div>
+        <div class="card"><div class="card-icon">💸</div><div class="card-label">Monthly Expenses</div><div class="card-value">Rs. 0.00</div></div>
+        <div class="card"><div class="card-icon">📦</div><div class="card-label">Products</div><div class="card-value">0</div></div>
     </div>
-
     <div class="panel">
-
-        <div class="panel-header">
-            <div class="panel-title">Business Overview</div>
-        </div>
-
+        <div class="panel-header"><div class="panel-title">Business Overview</div></div>
         <p style="color:#829087;font-size:13px;line-height:1.8">
             Welcome to Ceylon Coffee Tablet Business Management System.
             Manage your products, prices, inventory, production and sales
             from one central platform.
         </p>
-
     </div>
-
     <div class="panel">
-
-        <div class="panel-title" style="margin-bottom:15px">
-            Quick Actions
-        </div>
-
-        <button class="btn" onclick="showPage('products')">
-            + Add Product
-        </button>
-
-        <button class="btn btn-gold" onclick="showPage('sales')">
-            + New Sale
-        </button>
-
+        <div class="panel-title" style="margin-bottom:15px">Quick Actions</div>
+        <button class="btn" onclick="showPage('products')">+ Add Product</button>
+        <button class="btn btn-gold" onclick="showPage('sales')">+ New Sale</button>
     </div>
-
 </section>
-
-<!-- PRODUCTS -->
 
 <section id="products" class="hidden">
-
     <div class="panel">
-
         <div class="panel-header">
             <div class="panel-title">Product Management</div>
-
-            <button class="btn" onclick="showProductForm()">
-                + Add New Product
-            </button>
+            <button class="btn" onclick="showProductForm()">+ Add New Product</button>
         </div>
-
         <div class="table-wrap">
-
             <table>
-
-                <thead>
-                    <tr>
-                        <th>PRODUCT</th>
-                        <th>VARIATION</th>
-                        <th>SELLING PRICE</th>
-                        <th>COST PRICE</th>
-                        <th>STOCK</th>
-                        <th>STATUS</th>
-                    </tr>
-                </thead>
-
+                <thead><tr><th>PRODUCT</th><th>VARIATION</th><th>SELLING PRICE</th><th>COST PRICE</th><th>STOCK</th><th>STATUS</th></tr></thead>
                 <tbody id="productTable">
-
-                    <tr>
-                        <td colspan="6" style="text-align:center;color:#829087">
-                            No products loaded yet.
-                        </td>
-                    </tr>
-
+                    <tr><td colspan="6" style="text-align:center;color:#829087">No products loaded yet.</td></tr>
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
-
     <div class="panel hidden" id="productForm">
-
-        <div class="panel-header">
-            <div class="panel-title">Add New Product</div>
-        </div>
-
+        <div class="panel-header"><div class="panel-title">Add New Product</div></div>
         <form id="newProductForm">
-
             <div class="form-grid">
-
-                <div class="form-group">
-                    <label>Product Name</label>
-                    <input id="productName" required
-                    placeholder="Example: Black Coffee">
-                </div>
-
-                <div class="form-group">
-                    <label>Product Category</label>
+                <div class="form-group"><label>Product Name</label><input id="productName" required placeholder="Example: Black Coffee"></div>
+                <div class="form-group"><label>Product Category</label>
                     <select id="productCategory">
-                        <option>Coffee Tablet</option>
-                        <option>Cinnamon Coffee</option>
-                        <option>Ginger Coffee</option>
-                        <option>Other</option>
+                        <option>Coffee Tablet</option><option>Cinnamon Coffee</option><option>Ginger Coffee</option><option>Other</option>
                     </select>
                 </div>
-
-                <div class="form-group">
-                    <label>Product Variation</label>
-                    <input id="productVariant"
-                    placeholder="Example: Dark Roasted">
+                <div class="form-group"><label>Product Variation</label><input id="productVariant" placeholder="Example: Dark Roasted"></div>
+                <div class="form-group"><label>Unit</label>
+                    <select id="productUnit"><option>Tablet</option><option>Bottle</option><option>Pack</option><option>Box</option></select>
                 </div>
-
-                <div class="form-group">
-                    <label>Unit</label>
-                    <select id="productUnit">
-                        <option>Tablet</option>
-                        <option>Bottle</option>
-                        <option>Pack</option>
-                        <option>Box</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Retail Price (LKR)</label>
-                    <input type="number" id="sellingPrice"
-                    min="0" step="0.01" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Cost Price (LKR)</label>
-                    <input type="number" id="costPrice"
-                    min="0" step="0.01">
-                </div>
-
-                <div class="form-group">
-                    <label>Opening Stock</label>
-                    <input type="number" id="openingStock"
-                    min="0" value="0">
-                </div>
-
-                <div class="form-group">
-                    <label>Minimum Stock Level</label>
-                    <input type="number" id="reorderLevel"
-                    min="0" value="0">
-                </div>
-
+                <div class="form-group"><label>Retail Price (LKR)</label><input type="number" id="sellingPrice" min="0" step="0.01" required></div>
+                <div class="form-group"><label>Cost Price (LKR)</label><input type="number" id="costPrice" min="0" step="0.01"></div>
+                <div class="form-group"><label>Opening Stock</label><input type="number" id="openingStock" min="0" value="0"></div>
+                <div class="form-group"><label>Minimum Stock Level</label><input type="number" id="reorderLevel" min="0" value="0"></div>
             </div>
-
             <br>
-
-            <button type="submit" class="btn">
-                SAVE PRODUCT
-            </button>
-
-            <button type="button" class="btn btn-gold"
-            onclick="hideProductForm()">
-                CANCEL
-            </button>
-
+            <button type="submit" class="btn">SAVE PRODUCT</button>
+            <button type="button" class="btn btn-gold" onclick="hideProductForm()">CANCEL</button>
         </form>
-
     </div>
-
 </section>
 
-<!-- OTHER MODULES -->
+<section id="sales" class="hidden">
+    <div id="saleMessage" class="pos-message hidden"></div>
+    <div class="pos-grid">
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">New Sale / Point of Sale</div>
+                    <button class="btn btn-gold" type="button" onclick="loadPosProducts()">Refresh Products</button>
+                </div>
+                <div class="pos-fields">
+                    <div class="form-group full">
+                        <label for="posProduct">Select Product</label>
+                        <select id="posProduct" class="pos-input"><option value="">Loading products...</option></select>
+                    </div>
+                    <div class="form-group"><label for="posQuantity">Quantity</label><input class="pos-input" id="posQuantity" type="number" min="1" step="1" value="1"></div>
+                    <div class="form-group"><label for="posUnitPrice">Unit Price (LKR)</label><input class="pos-input" id="posUnitPrice" type="number" min="0" step="0.01" placeholder="Product price"></div>
+                </div>
+                <div class="pos-actions"><button class="btn" type="button" onclick="addPosItem()">+ Add to Cart</button></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title">Cart Items</div><button class="btn btn-gold" type="button" onclick="clearPosCart()">Clear Cart</button></div>
+                <div class="table-wrap">
+                    <table style="min-width:540px">
+                        <thead><tr><th>PRODUCT</th><th>QTY</th><th>UNIT PRICE</th><th>LINE TOTAL</th><th></th></tr></thead>
+                        <tbody id="posCartTable"><tr><td colspan="5" style="text-align:center;color:#829087">Cart is empty.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="panel">
+                <div class="panel-title" style="margin-bottom:18px">Customer & Payment</div>
+                <div class="pos-fields">
+                    <div class="form-group full"><label for="posCustomer">Customer Name</label><input class="pos-input" id="posCustomer" placeholder="Walk-in Customer"></div>
+                    <div class="form-group full"><label for="posPhone">Customer Phone</label><input class="pos-input" id="posPhone" type="tel" placeholder="Optional"></div>
+                    <div class="form-group"><label for="posDiscount">Discount (LKR)</label><input class="pos-input" id="posDiscount" type="number" min="0" step="0.01" value="0" oninput="updatePosTotals()"></div>
+                    <div class="form-group"><label for="posDelivery">Delivery (LKR)</label><input class="pos-input" id="posDelivery" type="number" min="0" step="0.01" value="0" oninput="updatePosTotals()"></div>
+                    <div class="form-group"><label for="posPaid">Paid Amount (LKR)</label><input class="pos-input" id="posPaid" type="number" min="0" step="0.01" value="0" oninput="updatePosTotals()"></div>
+                    <div class="form-group"><label for="posPayment">Payment Method</label>
+                        <select class="pos-input" id="posPayment"><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Online</option><option>Credit</option></select>
+                    </div>
+                    <div class="form-group full"><label for="posNotes">Notes</label><input class="pos-input" id="posNotes" placeholder="Optional notes"></div>
+                </div>
+                <div style="margin-top:20px">
+                    <div class="pos-summary"><span>Subtotal</span><strong id="posSubtotal">Rs. 0.00</strong></div>
+                    <div class="pos-summary"><span>Discount</span><strong id="posDiscountView">Rs. 0.00</strong></div>
+                    <div class="pos-summary"><span>Delivery</span><strong id="posDeliveryView">Rs. 0.00</strong></div>
+                    <div class="pos-summary"><span>Grand Total</span><strong class="pos-total" id="posGrandTotal">Rs. 0.00</strong></div>
+                    <div class="pos-summary"><span>Balance Due</span><strong id="posBalance">Rs. 0.00</strong></div>
+                </div>
+                <div class="pos-actions"><button class="btn" id="completeSaleBtn" type="button" onclick="completePosSale()">COMPLETE SALE</button></div>
+                <p style="font-size:11px;color:#829087;margin-top:12px">A completed sale is recorded in Google Sheets and the sold quantities are deducted from product stock.</p>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><div class="panel-title">Recent Sales</div><button class="btn btn-gold" type="button" onclick="loadRecentSales()">Refresh Sales</button></div>
+        <div class="table-wrap">
+            <table style="min-width:650px">
+                <thead><tr><th>INVOICE</th><th>DATE</th><th>CUSTOMER</th><th>TOTAL</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead>
+                <tbody id="recentSalesTable"><tr><td colspan="7" style="text-align:center;color:#829087">Loading sales...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</section>
 
 <section id="otherPage" class="hidden">
-
     <div class="panel">
-        <div class="panel-title" id="otherTitle"></div>
-
-        <br>
-
-        <p style="color:#829087;font-size:13px">
-            This module is planned for the next development stage.
-        </p>
-
+        <div class="panel-title" id="otherTitle"></div><br>
+        <p style="color:#829087;font-size:13px">This module is planned for the next development stage.</p>
     </div>
-
 </section>
 
-<div class="footer">
-    CEYLON COFFEE TABLET (PVT) LTD. © 2026
-</div>
-
+<div class="footer">CEYLON COFFEE TABLET (PVT) LTD. © 2026</div>
 </main>
 </div>
 
 <script>
-
-// Google Apps Script Web App URL already used by app.py
-
 const API_URL = "https://script.google.com/macros/s/AKfycbwlwpoX9Zjxn1gkJZyqQzu85id-qvifN8mYRZ6uyaEicqm8n7P4eXmgxlN2gIz2k8gm/exec";
 
 function showPage(page, element) {
-
-    document.querySelectorAll(
-        '#dashboard, #products, #otherPage'
-    ).forEach(section => section.classList.add('hidden'));
-
-    const targetId = page === 'dashboard' ? 'dashboard' :
-        page === 'products' ? 'products' : 'otherPage';
-
+    document.querySelectorAll('#dashboard, #products, #sales, #otherPage')
+        .forEach(section => section.classList.add('hidden'));
+    const targetId = ['dashboard','products','sales'].includes(page) ? page : 'otherPage';
     document.getElementById(targetId).classList.remove('hidden');
-
-    document.querySelectorAll('.menu-item').forEach(item => {
-        item.classList.remove('active');
-    });
-
-    if (element) {
-        element.classList.add('active');
-    }
-
+    document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+    if (element) element.classList.add('active');
     const names = {
-        dashboard: 'Business Dashboard',
-        products: 'Product Management',
-        sales: 'Sales & POS',
-        inventory: 'Inventory Management',
-        production: 'Production Management',
-        finance: 'Finance Management',
-        customers: 'Customer Management',
-        suppliers: 'Supplier Management',
-        reports: 'Business Reports',
-        settings: 'System Settings'
+        dashboard:'Business Dashboard', products:'Product Management',
+        sales:'Sales & POS', inventory:'Inventory Management',
+        production:'Production Management', finance:'Finance Management',
+        customers:'Customer Management', suppliers:'Supplier Management',
+        reports:'Business Reports', settings:'System Settings'
     };
-
-    document.getElementById('pageTitle').innerText =
-        names[page] || 'Management';
-
-    if (page !== 'dashboard' && page !== 'products') {
-        document.getElementById('otherTitle').innerText =
-            names[page] || page;
+    document.getElementById('pageTitle').innerText = names[page] || 'Management';
+    if (!['dashboard','products','sales'].includes(page)) {
+        document.getElementById('otherTitle').innerText = names[page] || page;
     }
-
-    if (page === 'products') {
-        loadProducts();
-    }
+    if (page === 'products') loadProducts();
+    if (page === 'sales') { loadPosProducts(); loadRecentSales(); }
 }
 
 function showProductForm() {
     document.getElementById('productForm').classList.remove('hidden');
     document.getElementById('productName').focus();
 }
-
-function hideProductForm() {
-    document.getElementById('productForm').classList.add('hidden');
-}
+function hideProductForm() { document.getElementById('productForm').classList.add('hidden'); }
 
 function showProductMessage(message, isError) {
-
     let box = document.getElementById('productMessage');
-
     if (!box) {
-
         box = document.createElement('div');
-
         box.id = 'productMessage';
-
-        box.style.cssText =
-            'padding:12px 14px;margin:0 0 16px;border-radius:8px;font-size:13px;';
-
+        box.style.cssText = 'padding:12px 14px;margin:0 0 16px;border-radius:8px;font-size:13px;';
         const panel = document.querySelector('#products .panel');
-
-        panel.insertBefore(
-            box,
-            panel.querySelector('.table-wrap')
-        );
+        panel.insertBefore(box, panel.querySelector('.table-wrap'));
     }
-
     box.textContent = message;
-
     box.style.background = isError ? '#fde8e7' : '#e4f3e7';
-
     box.style.color = isError ? '#a12622' : '#26713e';
-
     box.classList.remove('hidden');
 }
 
 function escapeHtml(value) {
-
     return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
     })[ch]);
 }
-
 function formatMoney(value) {
-
-    const n = Number(value || 0);
-
-    return 'Rs. ' + n.toLocaleString('en-LK', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
+    return 'Rs. ' + Number(value || 0).toLocaleString('en-LK', {minimumFractionDigits:2,maximumFractionDigits:2});
 }
-
-// LOAD PRODUCTS FROM GOOGLE SHEETS
 
 async function loadProducts() {
-
     const tbody = document.getElementById('productTable');
-
-    tbody.innerHTML = `
-        <tr>
-            <td colspan="6" style="text-align:center;color:#829087">
-                Loading products...
-            </td>
-        </tr>
-    `;
-
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#829087">Loading products...</td></tr>';
     try {
-
-        const response = await fetch(
-            API_URL + '?action=products',
-            {
-                method: 'GET',
-                redirect: 'follow'
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error('Server returned HTTP ' + response.status);
-        }
-
+        const response = await fetch(API_URL + '?action=products', {method:'GET',redirect:'follow'});
+        if (!response.ok) throw new Error('Server returned HTTP ' + response.status);
         const result = await response.json();
-
-        if (!result.ok) {
-            throw new Error(result.error || 'Could not load products.');
-        }
-
-        const products = Array.isArray(result.data)
-            ? result.data
-            : [];
-
+        if (!result.ok) throw new Error(result.error || 'Could not load products.');
+        const products = Array.isArray(result.data) ? result.data : [];
         if (!products.length) {
-
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="6" style="text-align:center;color:#829087">
-                        No products found. Click “Add New Product” to add one.
-                    </td>
-                </tr>
-            `;
-
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#829087">No products found. Click “Add New Product” to add one.</td></tr>';
             return;
         }
-
         tbody.innerHTML = products.map(product => {
-
             const stock = Number(product.CurrentStock || 0);
-
             const reorder = Number(product.ReorderLevel || 0);
-
-            const status = product.Status ||
-                (stock <= reorder ? 'Low Stock' : 'Active');
-
-            return `
-                <tr>
-
-                    <td>
-                        <strong>${escapeHtml(product.ProductName)}</strong>
-                        <br>
-                        <small style="color:#829087">
-                            ${escapeHtml(product.Category || '')}
-                        </small>
-                    </td>
-
-                    <td>
-                        ${escapeHtml(product.Variant || '-')}
-                    </td>
-
-                    <td>
-                        ${formatMoney(product.SellingPrice)}
-                    </td>
-
-                    <td>
-                        ${formatMoney(product.CostPrice)}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(stock)}
-                        ${escapeHtml(product.Unit || '')}
-                    </td>
-
-                    <td>
-                        <span class="badge">
-                            ${escapeHtml(status)}
-                        </span>
-                    </td>
-
-                </tr>
-            `;
-
+            const status = product.Status || (stock <= reorder ? 'Low Stock' : 'Active');
+            return `<tr>
+                <td><strong>${escapeHtml(product.ProductName)}</strong><br><small style="color:#829087">${escapeHtml(product.Category || '')}</small></td>
+                <td>${escapeHtml(product.Variant || '-')}</td>
+                <td>${formatMoney(product.SellingPrice)}</td>
+                <td>${formatMoney(product.CostPrice)}</td>
+                <td>${escapeHtml(stock)} ${escapeHtml(product.Unit || '')}</td>
+                <td><span class="badge">${escapeHtml(status)}</span></td>
+            </tr>`;
         }).join('');
-
     } catch (error) {
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" style="text-align:center;color:#a12622">
-                    Could not load products:
-                    ${escapeHtml(error.message)}
-                </td>
-            </tr>
-        `;
-
-        showProductMessage(
-            'Product list could not be loaded. Check the Web App deployment and internet connection. ' +
-            error.message,
-            true
-        );
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#a12622">Could not load products: ' + escapeHtml(error.message) + '</td></tr>';
+        showProductMessage('Product list could not be loaded. Check the Web App deployment and internet connection. ' + error.message, true);
     }
 }
 
-// SAVE PRODUCT TO GOOGLE SHEETS
-
 async function saveProduct(event) {
-
     event.preventDefault();
-
     const form = document.getElementById('newProductForm');
-
     const button = form.querySelector('button[type="submit"]');
-
     const originalText = button.textContent;
-
-    const openingStock = Number(
-        document.getElementById('openingStock').value || 0
-    );
-
+    const openingStock = Number(document.getElementById('openingStock').value || 0);
     const data = {
-
-        ProductName:
-            document.getElementById('productName').value.trim(),
-
-        Category:
-            document.getElementById('productCategory').value,
-
-        Variant:
-            document.getElementById('productVariant').value.trim(),
-
-        Unit:
-            document.getElementById('productUnit').value,
-
-        SellingPrice:
-            Number(document.getElementById('sellingPrice').value),
-
-        CostPrice:
-            Number(document.getElementById('costPrice').value || 0),
-
-        OpeningStock:
-            openingStock,
-
-        CurrentStock:
-            openingStock,
-
-        ReorderLevel:
-            Number(document.getElementById('reorderLevel').value || 0),
-
-        Status:
-            'Active'
+        ProductName:document.getElementById('productName').value.trim(),
+        Category:document.getElementById('productCategory').value,
+        Variant:document.getElementById('productVariant').value.trim(),
+        Unit:document.getElementById('productUnit').value,
+        SellingPrice:Number(document.getElementById('sellingPrice').value),
+        CostPrice:Number(document.getElementById('costPrice').value || 0),
+        OpeningStock:openingStock,
+        CurrentStock:openingStock,
+        ReorderLevel:Number(document.getElementById('reorderLevel').value || 0),
+        Status:'Active'
     };
-
-    if (!data.ProductName) {
-
-        showProductMessage(
-            'Please enter a product name.',
-            true
-        );
-
-        return;
-    }
-
+    if (!data.ProductName) { showProductMessage('Please enter a product name.', true); return; }
     if (!Number.isFinite(data.SellingPrice) || data.SellingPrice < 0) {
-
-        showProductMessage(
-            'Please enter a valid selling price.',
-            true
-        );
-
-        return;
+        showProductMessage('Please enter a valid selling price.', true); return;
     }
-
     button.disabled = true;
-
     button.textContent = 'SAVING...';
-
     try {
-
-        const response = await fetch(
-            API_URL,
-            {
-                method: 'POST',
-
-                headers: {
-                    'Content-Type': 'text/plain;charset=utf-8'
-                },
-
-                body: JSON.stringify({
-                    action: 'saveProduct',
-                    data: data
-                }),
-
-                redirect: 'follow'
-            }
-        );
-
-        if (!response.ok) {
-
-            throw new Error(
-                'Server returned HTTP ' + response.status
-            );
-        }
-
+        const response = await fetch(API_URL, {
+            method:'POST',
+            headers:{'Content-Type':'text/plain;charset=utf-8'},
+            body:JSON.stringify({action:'saveProduct',data:data}),
+            redirect:'follow'
+        });
+        if (!response.ok) throw new Error('Server returned HTTP ' + response.status);
         const result = await response.json();
-
-        if (!result.ok) {
-
-            throw new Error(
-                result.error || 'Product could not be saved.'
-            );
-        }
-
-        showProductMessage(
-            'Product saved successfully to Google Sheets.',
-            false
-        );
-
+        if (!result.ok) throw new Error(result.error || 'Product could not be saved.');
+        showProductMessage('Product saved successfully to Google Sheets.', false);
         form.reset();
-
         document.getElementById('openingStock').value = '0';
-
         document.getElementById('reorderLevel').value = '0';
-
         hideProductForm();
-
         await loadProducts();
-
     } catch (error) {
-
-        showProductMessage(
-            'Save failed: ' + error.message +
-            ' If this mentions CORS or a network error, the browser could not read the Apps Script response; check the Web App deployment access settings.',
-            true
-        );
-
+        showProductMessage('Save failed: ' + error.message + ' If this mentions CORS or a network error, check the Web App deployment access settings.', true);
     } finally {
-
         button.disabled = false;
-
         button.textContent = originalText;
     }
 }
 
-// INITIALIZE PAGE
+const posCart = [];
+let posProducts = [];
 
-document.addEventListener('DOMContentLoaded', function () {
+function money(value) {
+    return 'Rs. ' + Number(value || 0).toLocaleString('en-LK', {minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function showSaleMessage(message, isError) {
+    const box = document.getElementById('saleMessage');
+    if (!box) return;
+    box.textContent = message;
+    box.style.background = isError ? '#fde8e7' : '#e4f3e7';
+    box.style.color = isError ? '#a12622' : '#26713e';
+    box.classList.remove('hidden');
+}
 
-    const form = document.getElementById('newProductForm');
-
-    if (form) {
-        form.addEventListener('submit', saveProduct);
+async function loadPosProducts() {
+    const select = document.getElementById('posProduct');
+    if (!select) return;
+    select.innerHTML = '<option value="">Loading products...</option>';
+    try {
+        const response = await fetch(API_URL + '?action=products', {redirect:'follow'});
+        const result = await response.json();
+        if (!result.ok) throw new Error(result.error || 'Could not load products');
+        posProducts = Array.isArray(result.data) ? result.data : [];
+        const available = posProducts.filter(p => String(p.Status || 'Active').toLowerCase() === 'active');
+        select.innerHTML = '<option value="">Choose a product</option>' + available.map(p =>
+            `<option value="${escapeHtml(p.ProductID)}">${escapeHtml(p.ProductName)}${p.Variant ? ' - ' + escapeHtml(p.Variant) : ''} | Stock: ${Number(p.CurrentStock || 0)} | ${money(p.SellingPrice)}</option>`
+        ).join('');
+        if (!available.length) select.innerHTML = '<option value="">No active products found. Add products first.</option>';
+        select.onchange = function() {
+            const p = posProducts.find(x => x.ProductID === select.value);
+            document.getElementById('posUnitPrice').value = p ? Number(p.SellingPrice || 0) : '';
+        };
+    } catch (error) {
+        select.innerHTML = '<option value="">Product loading failed</option>';
+        showSaleMessage('Products could not be loaded: ' + error.message, true);
     }
+}
 
+function addPosItem() {
+    const id = document.getElementById('posProduct').value;
+    const qty = Number(document.getElementById('posQuantity').value);
+    const price = Number(document.getElementById('posUnitPrice').value);
+    const product = posProducts.find(p => p.ProductID === id);
+    if (!product) return showSaleMessage('කරුණාකර Product එකක් තෝරන්න.', true);
+    if (!Number.isInteger(qty) || qty <= 0) return showSaleMessage('Quantity එක 1 හෝ ඊට වැඩි පූර්ණ සංඛ්‍යාවක් විය යුතුයි.', true);
+    if (!Number.isFinite(price) || price < 0) return showSaleMessage('වලංගු Unit Price එකක් ඇතුළත් කරන්න.', true);
+    const existing = posCart.find(x => x.ProductID === id && x.UnitPrice === price);
+    const alreadyQty = posCart.filter(x => x.ProductID === id).reduce((n,x) => n + x.Quantity, 0);
+    if (alreadyQty + qty > Number(product.CurrentStock || 0)) return showSaleMessage('ප්‍රමාණවත් Stock නැහැ: ' + product.ProductName, true);
+    if (existing) existing.Quantity += qty;
+    else posCart.push({ProductID:id,ProductName:product.ProductName,Variant:product.Variant || '',Quantity:qty,UnitPrice:price});
+    renderPosCart();
+    document.getElementById('posQuantity').value = '1';
+    showSaleMessage('Cart එකට භාණ්ඩය එකතු කළා.', false);
+}
+
+function renderPosCart() {
+    const tbody = document.getElementById('posCartTable');
+    if (!posCart.length) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#829087">Cart is empty.</td></tr>';
+    else tbody.innerHTML = posCart.map((item,i) => `<tr>
+        <td><strong>${escapeHtml(item.ProductName)}</strong><br><small>${escapeHtml(item.Variant)}</small></td>
+        <td>${item.Quantity}</td><td>${money(item.UnitPrice)}</td>
+        <td>${money(item.Quantity * item.UnitPrice)}</td>
+        <td><button class="btn btn-gold" type="button" onclick="removePosItem(${i})">Remove</button></td>
+    </tr>`).join('');
+    updatePosTotals();
+}
+function removePosItem(index) { posCart.splice(index,1); renderPosCart(); }
+function clearPosCart() { posCart.length=0; renderPosCart(); }
+
+function updatePosTotals() {
+    const subtotal = posCart.reduce((sum,item) => sum + item.Quantity * item.UnitPrice, 0);
+    const discount = Math.max(0,Number(document.getElementById('posDiscount')?.value || 0));
+    const delivery = Math.max(0,Number(document.getElementById('posDelivery')?.value || 0));
+    const paid = Math.max(0,Number(document.getElementById('posPaid')?.value || 0));
+    const total = Math.max(0,subtotal-discount+delivery);
+    document.getElementById('posSubtotal').textContent = money(subtotal);
+    document.getElementById('posDiscountView').textContent = money(discount);
+    document.getElementById('posDeliveryView').textContent = money(delivery);
+    document.getElementById('posGrandTotal').textContent = money(total);
+    document.getElementById('posBalance').textContent = money(Math.max(0,total-paid));
+    return {subtotal,discount,delivery,paid,total};
+}
+
+async function completePosSale() {
+    if (!posCart.length) return showSaleMessage('Sale එකට අවම වශයෙන් Product එකක් එකතු කරන්න.', true);
+    const totals = updatePosTotals();
+    if (totals.discount > totals.subtotal) return showSaleMessage('Discount එක Subtotal එකට වඩා වැඩි විය නොහැක.', true);
+    if (totals.paid > totals.total) return showSaleMessage('Paid Amount එක Grand Total එකට වඩා වැඩියි.', true);
+    const btn = document.getElementById('completeSaleBtn');
+    btn.disabled = true;
+    btn.textContent = 'SAVING SALE...';
+    const data = {
+        CustomerName:document.getElementById('posCustomer').value.trim() || 'Walk-in Customer',
+        CustomerPhone:document.getElementById('posPhone').value.trim(),
+        Discount:totals.discount,
+        DeliveryCharge:totals.delivery,
+        PaidAmount:totals.paid,
+        PaymentMethod:document.getElementById('posPayment').value,
+        Notes:document.getElementById('posNotes').value.trim(),
+        items:posCart.map(x => ({ProductID:x.ProductID,Quantity:x.Quantity,UnitPrice:x.UnitPrice}))
+    };
+    try {
+        const response = await fetch(API_URL, {
+            method:'POST',
+            headers:{'Content-Type':'text/plain;charset=utf-8'},
+            body:JSON.stringify({action:'createSale',data:data}),
+            redirect:'follow'
+        });
+        const result = await response.json();
+        if (!result.ok) throw new Error(result.error || 'Sale could not be saved');
+        const invoice = result.sale?.InvoiceNo || 'Sale saved';
+        showSaleMessage('Sale සාර්ථකයි! Invoice: ' + invoice + ' | Total: ' + money(result.sale?.GrandTotal), false);
+        clearPosCart();
+        ['posCustomer','posPhone','posNotes'].forEach(id => document.getElementById(id).value = '');
+        ['posDiscount','posDelivery','posPaid'].forEach(id => document.getElementById(id).value = '0');
+        await loadPosProducts();
+        await loadRecentSales();
+    } catch (error) {
+        showSaleMessage('Sale එක Save වුණේ නැහැ: ' + error.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'COMPLETE SALE';
+    }
+}
+
+async function loadRecentSales() {
+    const tbody = document.getElementById('recentSalesTable');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#829087">Loading sales...</td></tr>';
+    try {
+        const response = await fetch(API_URL + '?action=sales', {redirect:'follow'});
+        const result = await response.json();
+        if (!result.ok) throw new Error(result.error || 'Could not load sales');
+        const sales = (Array.isArray(result.data) ? result.data : []).reverse().slice(0,20);
+        if (!sales.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#829087">No sales recorded yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = sales.map(s => `<tr>
+            <td>${escapeHtml(s.InvoiceNo || '')}</td>
+            <td>${escapeHtml(String(s.SaleDate || '').slice(0,10))}</td>
+            <td>${escapeHtml(s.CustomerName || 'Walk-in Customer')}</td>
+            <td>${money(s.GrandTotal)}</td><td>${money(s.PaidAmount)}</td>
+            <td>${money(s.Balance)}</td><td><span class="badge">${escapeHtml(s.PaymentStatus || '')}</span></td>
+        </tr>`).join('');
+    } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#a12622">Could not load sales: ' + escapeHtml(error.message) + '</td></tr>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded',function() {
+    const form = document.getElementById('newProductForm');
+    if (form) form.addEventListener('submit',saveProduct);
     loadProducts();
-
 });
-
 </script>
-
 </body>
 </html>
