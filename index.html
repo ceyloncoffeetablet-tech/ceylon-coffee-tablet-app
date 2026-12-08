@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -635,21 +636,28 @@ td {
 
 <script>
 
+// Google Apps Script Web App URL already used by app.py
+
+const API_URL = "https://script.google.com/macros/s/AKfycbwlwpoX9Zjxn1gkJZyqQzu85id-qvifN8mYRZ6uyaEicqm8n7P4eXmgxlN2gIz2k8gm/exec";
+
 function showPage(page, element) {
 
     document.querySelectorAll(
         '#dashboard, #products, #otherPage'
     ).forEach(section => section.classList.add('hidden'));
 
-    document.getElementById(page === 'dashboard' ? 'dashboard' :
-        page === 'products' ? 'products' : 'otherPage'
-    ).classList.remove('hidden');
+    const targetId = page === 'dashboard' ? 'dashboard' :
+        page === 'products' ? 'products' : 'otherPage';
+
+    document.getElementById(targetId).classList.remove('hidden');
 
     document.querySelectorAll('.menu-item').forEach(item => {
         item.classList.remove('active');
     });
 
-    if(element) element.classList.add('active');
+    if (element) {
+        element.classList.add('active');
+    }
 
     const names = {
         dashboard: 'Business Dashboard',
@@ -667,19 +675,347 @@ function showPage(page, element) {
     document.getElementById('pageTitle').innerText =
         names[page] || 'Management';
 
-    if(page !== 'dashboard' && page !== 'products') {
+    if (page !== 'dashboard' && page !== 'products') {
         document.getElementById('otherTitle').innerText =
             names[page] || page;
+    }
+
+    if (page === 'products') {
+        loadProducts();
     }
 }
 
 function showProductForm() {
     document.getElementById('productForm').classList.remove('hidden');
+    document.getElementById('productName').focus();
 }
 
 function hideProductForm() {
     document.getElementById('productForm').classList.add('hidden');
 }
+
+function showProductMessage(message, isError) {
+
+    let box = document.getElementById('productMessage');
+
+    if (!box) {
+
+        box = document.createElement('div');
+
+        box.id = 'productMessage';
+
+        box.style.cssText =
+            'padding:12px 14px;margin:0 0 16px;border-radius:8px;font-size:13px;';
+
+        const panel = document.querySelector('#products .panel');
+
+        panel.insertBefore(
+            box,
+            panel.querySelector('.table-wrap')
+        );
+    }
+
+    box.textContent = message;
+
+    box.style.background = isError ? '#fde8e7' : '#e4f3e7';
+
+    box.style.color = isError ? '#a12622' : '#26713e';
+
+    box.classList.remove('hidden');
+}
+
+function escapeHtml(value) {
+
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[ch]);
+}
+
+function formatMoney(value) {
+
+    const n = Number(value || 0);
+
+    return 'Rs. ' + n.toLocaleString('en-LK', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// LOAD PRODUCTS FROM GOOGLE SHEETS
+
+async function loadProducts() {
+
+    const tbody = document.getElementById('productTable');
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" style="text-align:center;color:#829087">
+                Loading products...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            API_URL + '?action=products',
+            {
+                method: 'GET',
+                redirect: 'follow'
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Server returned HTTP ' + response.status);
+        }
+
+        const result = await response.json();
+
+        if (!result.ok) {
+            throw new Error(result.error || 'Could not load products.');
+        }
+
+        const products = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        if (!products.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;color:#829087">
+                        No products found. Click “Add New Product” to add one.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tbody.innerHTML = products.map(product => {
+
+            const stock = Number(product.CurrentStock || 0);
+
+            const reorder = Number(product.ReorderLevel || 0);
+
+            const status = product.Status ||
+                (stock <= reorder ? 'Low Stock' : 'Active');
+
+            return `
+                <tr>
+
+                    <td>
+                        <strong>${escapeHtml(product.ProductName)}</strong>
+                        <br>
+                        <small style="color:#829087">
+                            ${escapeHtml(product.Category || '')}
+                        </small>
+                    </td>
+
+                    <td>
+                        ${escapeHtml(product.Variant || '-')}
+                    </td>
+
+                    <td>
+                        ${formatMoney(product.SellingPrice)}
+                    </td>
+
+                    <td>
+                        ${formatMoney(product.CostPrice)}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(stock)}
+                        ${escapeHtml(product.Unit || '')}
+                    </td>
+
+                    <td>
+                        <span class="badge">
+                            ${escapeHtml(status)}
+                        </span>
+                    </td>
+
+                </tr>
+            `;
+
+        }).join('');
+
+    } catch (error) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;color:#a12622">
+                    Could not load products:
+                    ${escapeHtml(error.message)}
+                </td>
+            </tr>
+        `;
+
+        showProductMessage(
+            'Product list could not be loaded. Check the Web App deployment and internet connection. ' +
+            error.message,
+            true
+        );
+    }
+}
+
+// SAVE PRODUCT TO GOOGLE SHEETS
+
+async function saveProduct(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById('newProductForm');
+
+    const button = form.querySelector('button[type="submit"]');
+
+    const originalText = button.textContent;
+
+    const openingStock = Number(
+        document.getElementById('openingStock').value || 0
+    );
+
+    const data = {
+
+        ProductName:
+            document.getElementById('productName').value.trim(),
+
+        Category:
+            document.getElementById('productCategory').value,
+
+        Variant:
+            document.getElementById('productVariant').value.trim(),
+
+        Unit:
+            document.getElementById('productUnit').value,
+
+        SellingPrice:
+            Number(document.getElementById('sellingPrice').value),
+
+        CostPrice:
+            Number(document.getElementById('costPrice').value || 0),
+
+        OpeningStock:
+            openingStock,
+
+        CurrentStock:
+            openingStock,
+
+        ReorderLevel:
+            Number(document.getElementById('reorderLevel').value || 0),
+
+        Status:
+            'Active'
+    };
+
+    if (!data.ProductName) {
+
+        showProductMessage(
+            'Please enter a product name.',
+            true
+        );
+
+        return;
+    }
+
+    if (!Number.isFinite(data.SellingPrice) || data.SellingPrice < 0) {
+
+        showProductMessage(
+            'Please enter a valid selling price.',
+            true
+        );
+
+        return;
+    }
+
+    button.disabled = true;
+
+    button.textContent = 'SAVING...';
+
+    try {
+
+        const response = await fetch(
+            API_URL,
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+
+                body: JSON.stringify({
+                    action: 'saveProduct',
+                    data: data
+                }),
+
+                redirect: 'follow'
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                'Server returned HTTP ' + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        if (!result.ok) {
+
+            throw new Error(
+                result.error || 'Product could not be saved.'
+            );
+        }
+
+        showProductMessage(
+            'Product saved successfully to Google Sheets.',
+            false
+        );
+
+        form.reset();
+
+        document.getElementById('openingStock').value = '0';
+
+        document.getElementById('reorderLevel').value = '0';
+
+        hideProductForm();
+
+        await loadProducts();
+
+    } catch (error) {
+
+        showProductMessage(
+            'Save failed: ' + error.message +
+            ' If this mentions CORS or a network error, the browser could not read the Apps Script response; check the Web App deployment access settings.',
+            true
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = originalText;
+    }
+}
+
+// INITIALIZE PAGE
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('newProductForm');
+
+    if (form) {
+        form.addEventListener('submit', saveProduct);
+    }
+
+    loadProducts();
+
+});
 
 </script>
 
