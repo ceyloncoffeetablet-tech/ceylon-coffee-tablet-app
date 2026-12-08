@@ -1,1630 +1,687 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ceylon Coffee Tablet (Pvt) Ltd — POS & Bilingual Invoice</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #f6f2ed;
-      --surface: #ffffff;
-      --surface-alt: #faf7f4;
-      --ink: #1e140e;
-      --muted: #6b5a4e;
-      --espresso: #2c1810;
-      --roast: #5c3422;
-      --caramel: #b86b28;
-      --caramel-light: #f5e6d6;
-      --herbal: #2f5d3a;
-      --herbal-light: #e3f0e6;
-      --border: #e5dcd2;
-      --danger: #b93829;
-      --radius: 14px;
-      --shadow: 0 8px 24px rgba(30, 20, 14, 0.06);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceylon Coffee Tablet | Management</title>
+
+<style>
+:root {
+    --green: #173d2d;
+    --dark: #10291f;
+    --gold: #c59b52;
+    --bg: #f4f6f2;
+    --white: #ffffff;
+    --text: #24352c;
+    --muted: #829087;
+    --border: #e7ebe6;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    background: var(--dark);
+    color: white;
+    padding: 25px 16px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--gold);
+    margin-bottom: 5px;
+}
+
+.company {
+    font-size: 11px;
+    color: #b7c5bb;
+    margin-bottom: 35px;
+}
+
+.menu-title {
+    font-size: 10px;
+    color: #8ca397;
+    margin: 25px 10px 10px;
+    letter-spacing: 1px;
+}
+
+.menu-item {
+    padding: 13px;
+    border-radius: 9px;
+    margin: 5px 0;
+    cursor: pointer;
+    color: #d4dfd7;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #315642;
+    color: white;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 28px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.page-title {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.page-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.status {
+    background: #e2f2e7;
+    color: #247443;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.card-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 13px;
+}
+
+.card-value {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.card-icon {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+/* CONTENT */
+
+.panel {
+    background: white;
+    padding: 23px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.panel-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+/* BUTTONS */
+
+.btn {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.btn:hover {
+    background: #285a40;
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: #172b20;
+    font-weight: bold;
+}
+
+/* TABLE */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th {
+    background: #f5f7f4;
+    text-align: left;
+    padding: 14px;
+    font-size: 12px;
+    color: #65736a;
+}
+
+td {
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #e4f3e7;
+    color: #26713e;
+}
+
+/* PRODUCT FORM */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 8px;
+    color: #68766c;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--gold);
+}
+
+.hidden {
+    display: none;
+}
+
+.footer {
+    color: #929d95;
+    font-size: 11px;
+    text-align: center;
+    padding: 25px;
+}
+
+/* MOBILE */
+
+@media(max-width: 900px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        width: 65px;
+        padding: 15px 7px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-      padding-bottom: 48px;
+    .logo {
+        font-size: 12px;
+        text-align: center;
     }
 
-    .app-header {
-      background: linear-gradient(135deg, var(--espresso) 0%, var(--roast) 100%);
-      color: #fff;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.14);
+    .company,
+    .menu-title {
+        display: none;
     }
 
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .menu-item {
+        font-size: 10px;
+        text-align: center;
+        padding: 12px 3px;
+        overflow: hidden;
     }
 
-    .brand-block {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .main {
+        margin-left: 65px;
+        width: calc(100% - 65px);
+        padding: 15px;
     }
 
-    .brand-logo-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-weight: 700;
-      font-size: 16px;
-      color: #ffd9ad;
-    }
-
-    .brand-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 12px; color: #e8d5c4; }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .sync-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(47, 93, 58, 0.85);
-      border: 1px solid rgba(255,255,255,0.25);
-      color: #e8f8ec;
-    }
-
-    .lang-toggle {
-      display: inline-flex;
-      background: rgba(0,0,0,0.28);
-      border-radius: 999px;
-      padding: 3px;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: #f3e6da;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .lang-btn.active {
-      background: #fff;
-      color: var(--espresso);
-    }
-
-    .nav-tabs {
-      max-width: 1280px;
-      margin: 18px auto 0;
-      padding: 0 16px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .nav-tab {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    .nav-tab.active {
-      background: var(--espresso);
-      color: #fff;
-      border-color: var(--espresso);
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 16px auto 0;
-      padding: 0 16px;
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .pos-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .pos-grid { grid-template-columns: 1fr; }
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
+        padding: 14px;
     }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .card-value {
+        font-size: 18px;
     }
 
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+    .page-title {
+        font-size: 21px;
     }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--ink);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .chip.active {
-      background: var(--caramel);
-      color: #fff;
-      border-color: var(--caramel);
-    }
-
-    .search-input, .form-input, .form-select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--ink);
-    }
-
-    .mini-num {
-      width: 78px;
-      padding: 5px 7px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12px;
-      font-family: inherit;
-      text-align: right;
-    }
-
-    .product-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .prod-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--surface-alt);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .badge-arabica { background: var(--caramel-light); color: #7c4210; }
-    .badge-normal { background: #ede5dc; color: #3c291e; }
-    .badge-herbal { background: var(--herbal-light); color: var(--herbal); }
-
-    .prod-name { font-weight: 700; font-size: 14px; }
-    .prod-meta { font-size: 12px; color: var(--muted); }
-    .prod-price { font-weight: 700; font-size: 15px; color: var(--espresso); }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-primary { background: var(--espresso); color: #fff; }
-    .btn-accent { background: var(--caramel); color: #fff; }
-    .btn-success { background: var(--herbal); color: #fff; }
-    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
 
     .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
+        grid-template-columns: 1fr;
     }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .cart-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-
-    .cart-table th, .cart-table td {
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    .qty-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .qty-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Printable Invoice Sheet */
-    .invoice-sheet {
-      background: #fff;
-      border: 1px solid #d8cdc2;
-      border-radius: 12px;
-      padding: 22px;
-      color: #1a1410;
-    }
-
-    .inv-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      border-bottom: 2px solid var(--espresso);
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-    }
-
-    .inv-brand {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .inv-logo {
-      width: 56px;
-      height: 56px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      object-fit: cover;
-      background: var(--surface-alt);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      color: var(--espresso);
-      overflow: hidden;
-    }
-
-    .inv-logo img { width: 100%; height: 100%; object-fit: cover; }
-
-    .inv-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      background: var(--surface-alt);
-      padding: 10px 12px;
-      border-radius: 8px;
-    }
-
-    .inv-totals {
-      margin-top: 12px;
-      margin-left: auto;
-      max-width: 300px;
-      font-size: 13px;
-    }
-
-    .inv-total-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 0;
-    }
-
-    .inv-grand {
-      font-size: 16px;
-      font-weight: 700;
-      border-top: 2px solid var(--espresso);
-      padding-top: 8px;
-      margin-top: 4px;
-      color: var(--espresso);
-    }
-
-    .actions-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      overflow-x: auto;
-      display: block;
-    }
-
-    .data-table th, .data-table td {
-      border-bottom: 1px solid var(--border);
-      padding: 9px 8px;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 20px; font-weight: 700; color: var(--espresso); margin-top: 4px; }
-
-    /* Single Invoice Viewer Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 12, 8, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 90;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: var(--surface);
-      border-radius: 16px;
-      max-width: 740px;
-      width: 100%;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--espresso);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-      z-index: 100;
-      display: none;
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      .printing-modal #modalInvoiceContent, .printing-modal #modalInvoiceContent * {
-        visibility: visible;
-      }
-      .printing-modal #modalInvoiceContent {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100%;
-        border: none;
-        padding: 0;
-      }
-      body:not(.printing-modal) #printableArea, body:not(.printing-modal) #printableArea * {
-        visibility: visible;
-      }
-      body:not(.printing-modal) #printableArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        border: none;
-        padding: 0;
-      }
-    }
-  </style>
+}
+</style>
 </head>
+
 <body>
 
-<header class="app-header">
-  <div class="header-inner">
-    <div class="brand-block">
-      <div class="brand-logo-box" id="headerLogoBox">CCT</div>
-      <div>
-        <div class="brand-title" id="headerCompanyName">Ceylon Coffee Tablet (Pvt) Ltd</div>
-        <div class="brand-sub" id="headerCompanyAddr">No. 173, Hepana, Pilimathalawa, Sri Lanka</div>
-      </div>
+<div class="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">☕ CCT</div>
+    <div class="company">CEYLON COFFEE TABLET</div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <div class="menu-item active" onclick="showPage('dashboard',this)">
+        🏠 Dashboard
     </div>
 
-    <div class="header-controls">
-      <span class="sync-pill" id="sheetSyncStatus">● Google Sheets Linked</span>
-      <div class="lang-toggle">
-        <button class="lang-btn active" id="btnLangEn" onclick="setLang('en')">English</button>
-        <button class="lang-btn" id="btnLangSi" onclick="setLang('si')">සිංහල</button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<nav class="nav-tabs">
-  <button class="nav-tab active" data-tab="pos" onclick="switchTab('pos')" id="tabPos">Billing & POS</button>
-  <button class="nav-tab" data-tab="variations" onclick="switchTab('variations')" id="tabVariations">Variations & Prices</button>
-  <button class="nav-tab" data-tab="sales" onclick="switchTab('sales')" id="tabSales">Sales & Saved Bills</button>
-  <button class="nav-tab" data-tab="brand" onclick="switchTab('brand')" id="tabBrand">Logo & Company</button>
-</nav>
-
-<main class="container">
-  <!-- TAB 1: POS & BILLING -->
-  <section class="tab-panel active" id="panel-pos">
-    <div class="pos-grid">
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <span id="lblSelectProducts">Select Coffee & Herbal Tablet Variations</span>
-          </div>
-
-          <div class="filter-row" id="categoryChips">
-            <button class="chip active" data-cat="all" onclick="setCategory('all')">All</button>
-            <button class="chip" data-cat="arabica" onclick="setCategory('arabica')">100% Arabica (Premium)</button>
-            <button class="chip" data-cat="normal" onclick="setCategory('normal')">Normal Coffee</button>
-            <button class="chip" data-cat="herbal" onclick="setCategory('herbal')">Herbal & Pure Spice</button>
-          </div>
-
-          <input type="text" class="search-input" id="productSearch" placeholder="Search variation, batch, or pack size..." oninput="renderProductCatalog()" />
-
-          <div class="product-list" id="productCatalog"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span id="lblCustomerOrderInfo">Customer & Charges</span>
-          </div>
-          <div class="form-grid">
-            <div>
-              <label class="form-label" id="lblCustName">Customer Name</label>
-              <input type="text" class="form-input" id="custName" placeholder="e.g. Kasun Perera" oninput="renderInvoicePreview()" />
-            </div>
-            <div>
-              <label class="form-label" id="lblCustPhone">Phone Number</label>
-              <input type="text" class="form-input" id="custPhone" placeholder="e.g. 077 123 4567" oninput="renderInvoicePreview()" />
-            </div>
-            <div>
-              <label class="form-label" id="lblInvDate">Date</label>
-              <input type="date" class="form-input" id="invDate" onchange="renderInvoicePreview()" />
-            </div>
-            <div>
-              <label class="form-label" id="lblInvNo">Invoice Number</label>
-              <input type="text" class="form-input" id="invNo" oninput="renderInvoicePreview()" />
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label class="form-label" id="lblDiscountType">Discount Type</label>
-              <select class="form-select" id="discountType" onchange="renderInvoicePreview()">
-                <option value="amount">Amount (LKR)</option>
-                <option value="percent">Percentage (%)</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label" id="lblDiscountVal">Discount Value</label>
-              <input type="number" min="0" step="any" class="form-input" id="discountVal" value="0" oninput="renderInvoicePreview()" />
-            </div>
-            <div>
-              <label class="form-label" id="lblDelivery">Delivery Charges (LKR)</label>
-              <input type="number" min="0" step="any" class="form-input" id="deliveryVal" value="0" oninput="renderInvoicePreview()" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT: LIVE INVOICE PREVIEW -->
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <span id="lblLiveBill">Live Bill / Invoice Preview</span>
-            <button class="btn btn-sm btn-outline" onclick="clearCart()" id="btnClearCart">Clear</button>
-          </div>
-
-          <div class="invoice-sheet" id="printableArea">
-            <div class="inv-top">
-              <div class="inv-brand">
-                <div class="inv-logo" id="invLogoBox">CCT</div>
-                <div>
-                  <div style="font-weight:700; font-size:16px;" id="invCompanyName">Ceylon Coffee Tablet (Pvt) Ltd</div>
-                  <div style="font-size:12px; color:#555;" id="invCompanyAddr">No. 173, Hepana, Pilimathalawa, Sri Lanka</div>
-                  <div style="font-size:12px; color:#555;" id="invCompanyContact"></div>
-                </div>
-              </div>
-              <div style="text-align:right; font-size:12px;">
-                <div style="font-weight:700; font-size:15px; color:var(--espresso);" id="invDocTitle">INVOICE</div>
-                <div><strong id="invTxtNoLabel">Invoice #:</strong> <span id="invOutNo">CCT-2026-001</span></div>
-                <div><strong id="invTxtDateLabel">Date:</strong> <span id="invOutDate"></span></div>
-              </div>
-            </div>
-
-            <div class="inv-meta-grid">
-              <div>
-                <div style="font-size:11px; color:#666;" id="invTxtBillTo">Bill To</div>
-                <div style="font-weight:700;" id="invOutCustName">-</div>
-                <div id="invOutCustPhone">-</div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:11px; color:#666;" id="invTxtLangNote">Billing Language</div>
-                <div style="font-weight:600;" id="invOutLang">English</div>
-              </div>
-            </div>
-
-            <table class="cart-table">
-              <thead>
-                <tr>
-                  <th id="thItem">Item / Variation</th>
-                  <th id="thPack">Pack</th>
-                  <th id="thQty">Qty</th>
-                  <th id="thPrice">Price</th>
-                  <th id="thTotal" style="text-align:right;">Total</th>
-                </tr>
-              </thead>
-              <tbody id="cartBody"></tbody>
-            </table>
-
-            <div class="inv-totals">
-              <div class="inv-total-row">
-                <span id="lblSubtotal">Subtotal</span>
-                <strong id="outSubtotal">LKR 0.00</strong>
-              </div>
-              <div class="inv-total-row">
-                <span id="lblOutDiscount">Discount</span>
-                <span id="outDiscount">- LKR 0.00</span>
-              </div>
-              <div class="inv-total-row">
-                <span id="lblOutDelivery">Delivery Charges</span>
-                <span id="outDelivery">LKR 0.00</span>
-              </div>
-              <div class="inv-total-row inv-grand">
-                <span id="lblGrandTotal">Grand Total</span>
-                <span id="outGrandTotal">LKR 0.00</span>
-              </div>
-            </div>
-
-            <div style="margin-top:16px; padding-top:10px; border-top:1px dashed #ccc; font-size:12px; text-align:center; color:#555;" id="invFooterNote">
-              Thank you for choosing Ceylon Coffee Tablet (Pvt) Ltd!
-            </div>
-          </div>
-
-          <div class="actions-bar">
-            <button class="btn btn-primary" onclick="saveAndPrintInvoice()" id="btnSavePrint">Save & Print / PDF</button>
-            <button class="btn btn-success" onclick="shareWhatsApp()" id="btnWhatsApp">Send via WhatsApp</button>
-            <button class="btn btn-accent" onclick="recordSaleOnly()" id="btnSaveSale">Save to Google Sheets</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 2: VARIATIONS & PRICES -->
-  <section class="tab-panel" id="panel-variations">
-    <div class="card">
-      <div class="card-title">
-        <span id="lblAddNewVar">Add New Coffee / Herbal Tablet Variation or Batch</span>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label class="form-label">Name (English)</label>
-          <input type="text" class="form-input" id="newVarNameEn" placeholder="e.g. Arabica Ginger Coffee Tablet" />
-        </div>
-        <div>
-          <label class="form-label">නම (සිංහල)</label>
-          <input type="text" class="form-input" id="newVarNameSi" placeholder="උදා: අරාබිකා ඉඟුරු කෝපි ටැබ්ලට්" />
-        </div>
-        <div>
-          <label class="form-label">Category</label>
-          <select class="form-select" id="newVarCat">
-            <option value="arabica">100% Arabica (Premium)</option>
-            <option value="normal">Normal Coffee</option>
-            <option value="herbal">Herbal & Pure Spice</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Pack / Packaging Size</label>
-          <input type="text" class="form-input" id="newVarPack" placeholder="e.g. 30-Tablet Pack / 100-Mega Pack" value="30-Tablet Pack" />
-        </div>
-        <div>
-          <label class="form-label">Batch Code (Optional)</label>
-          <input type="text" class="form-input" id="newVarBatch" placeholder="e.g. B-2026-12" />
-        </div>
-        <div>
-          <label class="form-label">Price (LKR)</label>
-          <input type="number" min="0" step="any" class="form-input" id="newVarPrice" placeholder="0.00" />
-        </div>
-        <div>
-          <label class="form-label">Stock (Packs/Units)</label>
-          <input type="number" min="0" step="1" class="form-input" id="newVarStock" placeholder="0" value="50" />
-        </div>
-      </div>
-      <button class="btn btn-accent" onclick="addVariation()">+ Add Variation / Batch</button>
+    <div class="menu-item" onclick="showPage('products',this)">
+        📦 Products
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>Manage Variations, Batch Prices & Stock (Edit directly & click Save)</span>
-        <button class="btn btn-sm btn-primary" onclick="saveAllVariationEdits()">Save Price & Stock Changes</button>
-      </div>
-      <table class="data-table" id="variationsManageTable">
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Batch</th>
-            <th>English Name</th>
-            <th>සිංහල නම</th>
-            <th>Pack Size</th>
-            <th>Price (LKR)</th>
-            <th>Stock</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="variationsManageBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 3: SALES & SAVED BILLS -->
-  <section class="tab-panel" id="panel-sales">
-    <div class="stats-row">
-      <div class="stat-box">
-        <div class="stat-label">Total Recorded Invoices</div>
-        <div class="stat-val" id="statInvCount">0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Total Sales Value</div>
-        <div class="stat-val" id="statSalesTotal">LKR 0.00</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Active Variations</div>
-        <div class="stat-val" id="statVarCount">0</div>
-      </div>
+    <div class="menu-item" onclick="showPage('sales',this)">
+        🛒 Sales & POS
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>Saved Invoices & Sales Log (Click View on any bill to open separately)</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-success" onclick="exportSalesCSV()">Download Sales CSV</button>
-          <button class="btn btn-sm btn-outline" onclick="exportVariationsCSV()">Download Variations CSV</button>
-          <button class="btn btn-sm btn-danger" onclick="clearSalesHistory()">Clear Local Log</button>
-        </div>
-      </div>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>View Bill</th>
-            <th>Invoice #</th>
-            <th>Date</th>
-            <th>Customer</th>
-            <th>Phone</th>
-            <th>Items</th>
-            <th>Grand Total (LKR)</th>
-            <th>Sheet Sync</th>
-          </tr>
-        </thead>
-        <tbody id="salesHistoryBody"></tbody>
-      </table>
+    <div class="menu-item" onclick="showPage('inventory',this)">
+        📊 Inventory
     </div>
-  </section>
 
-  <!-- TAB 4: BRAND & BACKUP -->
-  <section class="tab-panel" id="panel-brand">
-    <div class="card">
-      <div class="card-title"><span>Company Branding & Logo</span></div>
-      <div class="form-grid">
-        <div>
-          <label class="form-label">Company Name</label>
-          <input type="text" class="form-input" id="cfgCompanyName" />
-        </div>
-        <div>
-          <label class="form-label">Address</label>
-          <input type="text" class="form-input" id="cfgCompanyAddr" />
-        </div>
-        <div>
-          <label class="form-label">Phone / Email / Website</label>
-          <input type="text" class="form-input" id="cfgCompanyContact" />
-        </div>
-        <div>
-          <label class="form-label">Upload Company Logo (PNG / JPG)</label>
-          <input type="file" class="form-input" accept="image/*" id="cfgLogoFile" onchange="handleLogoUpload(event)" />
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-        <button class="btn btn-primary" onclick="saveBrandSettings()">Save Company Settings</button>
-        <button class="btn btn-outline" onclick="exportFullBackupJSON()">Download Full JSON Backup</button>
-        <button class="btn btn-outline" onclick="resetDefaults()">Restore Default Variations</button>
-      </div>
+    <div class="menu-item" onclick="showPage('production',this)">
+        🏭 Production
     </div>
-  </section>
-</main>
 
-<!-- SINGLE SAVED INVOICE VIEWER MODAL -->
-<div class="modal-backdrop" id="invoiceModal" onclick="if(event.target===this) closeInvoiceModal()">
-  <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong>Saved Invoice Details</strong>
-      <button class="btn btn-sm btn-outline" onclick="closeInvoiceModal()">✕ Close</button>
+    <div class="menu-title">BUSINESS</div>
+
+    <div class="menu-item" onclick="showPage('finance',this)">
+        💰 Finance
     </div>
-    <div id="modalInvoiceContent"></div>
-    <div class="actions-bar">
-      <button class="btn btn-primary" onclick="printModalInvoice()">Print / Save PDF</button>
-      <button class="btn btn-success" id="btnModalWhatsApp">Send via WhatsApp</button>
+
+    <div class="menu-item" onclick="showPage('customers',this)">
+        👥 Customers
     </div>
-  </div>
+
+    <div class="menu-item" onclick="showPage('suppliers',this)">
+        🚚 Suppliers
+    </div>
+
+    <div class="menu-item" onclick="showPage('reports',this)">
+        📈 Reports
+    </div>
+
+    <div class="menu-item" onclick="showPage('settings',this)">
+        ⚙️ Settings
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+<div class="topbar">
+
+    <div>
+        <div class="page-title" id="pageTitle">
+            Business Dashboard
+        </div>
+
+        <div class="page-subtitle">
+            Ceylon Coffee Tablet (Pvt) Ltd.
+        </div>
+    </div>
+
+    <div class="status">
+        ● Management Interface
+    </div>
+
 </div>
 
-<div class="toast" id="toastBox"></div>
+<!-- DASHBOARD -->
+
+<section id="dashboard">
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-icon">💵</div>
+            <div class="card-label">Today's Revenue</div>
+            <div class="card-value">Rs. 0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📈</div>
+            <div class="card-label">Monthly Revenue</div>
+            <div class="card-value">Rs. 0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">💸</div>
+            <div class="card-label">Monthly Expenses</div>
+            <div class="card-value">Rs. 0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📦</div>
+            <div class="card-label">Products</div>
+            <div class="card-value">0</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <div class="panel-title">Business Overview</div>
+        </div>
+
+        <p style="color:#829087;font-size:13px;line-height:1.8">
+            Welcome to Ceylon Coffee Tablet Business Management System.
+            Manage your products, prices, inventory, production and sales
+            from one central platform.
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-title" style="margin-bottom:15px">
+            Quick Actions
+        </div>
+
+        <button class="btn" onclick="showPage('products')">
+            + Add Product
+        </button>
+
+        <button class="btn btn-gold" onclick="showPage('sales')">
+            + New Sale
+        </button>
+
+    </div>
+
+</section>
+
+<!-- PRODUCTS -->
+
+<section id="products" class="hidden">
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <div class="panel-title">Product Management</div>
+
+            <button class="btn" onclick="showProductForm()">
+                + Add New Product
+            </button>
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>PRODUCT</th>
+                        <th>VARIATION</th>
+                        <th>SELLING PRICE</th>
+                        <th>COST PRICE</th>
+                        <th>STOCK</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productTable">
+
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:#829087">
+                            No products loaded yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="panel hidden" id="productForm">
+
+        <div class="panel-header">
+            <div class="panel-title">Add New Product</div>
+        </div>
+
+        <form id="newProductForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input id="productName" required
+                    placeholder="Example: Black Coffee">
+                </div>
+
+                <div class="form-group">
+                    <label>Product Category</label>
+                    <select id="productCategory">
+                        <option>Coffee Tablet</option>
+                        <option>Cinnamon Coffee</option>
+                        <option>Ginger Coffee</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Product Variation</label>
+                    <input id="productVariant"
+                    placeholder="Example: Dark Roasted">
+                </div>
+
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select id="productUnit">
+                        <option>Tablet</option>
+                        <option>Bottle</option>
+                        <option>Pack</option>
+                        <option>Box</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Retail Price (LKR)</label>
+                    <input type="number" id="sellingPrice"
+                    min="0" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Cost Price (LKR)</label>
+                    <input type="number" id="costPrice"
+                    min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Opening Stock</label>
+                    <input type="number" id="openingStock"
+                    min="0" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Minimum Stock Level</label>
+                    <input type="number" id="reorderLevel"
+                    min="0" value="0">
+                </div>
+
+            </div>
+
+            <br>
+
+            <button type="submit" class="btn">
+                SAVE PRODUCT
+            </button>
+
+            <button type="button" class="btn btn-gold"
+            onclick="hideProductForm()">
+                CANCEL
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- OTHER MODULES -->
+
+<section id="otherPage" class="hidden">
+
+    <div class="panel">
+        <div class="panel-title" id="otherTitle"></div>
+
+        <br>
+
+        <p style="color:#829087;font-size:13px">
+            This module is planned for the next development stage.
+        </p>
+
+    </div>
+
+</section>
+
+<div class="footer">
+    CEYLON COFFEE TABLET (PVT) LTD. © 2026
+</div>
+
+</main>
+</div>
 
 <script>
-  const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxbAO3oARwO1nvqA5NgvyyKyAQLuGtrIgD5QUijG59r7RzKnHGUG6ojZnAmnO9MUWGH/exec";
 
-  const STORAGE_KEYS = {
-    VARS: 'cct_variations_v3',
-    SALES: 'cct_sales_v3',
-    BRAND: 'cct_brand_v3',
-    LANG: 'cct_lang_v3'
-  };
+function showPage(page, element) {
 
-  const DEFAULT_VARIATIONS = [
-    { id: 1, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Dark Roasted Black Coffee', nameSi: '100% අරාබිකා තදින් බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1680, stock: 50 },
-    { id: 2, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Light Roasted Black Coffee', nameSi: '100% අරාබිකා ලාවට බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1800, stock: 50 },
-    { id: 3, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Cinnamon Coffee Tablet', nameSi: '100% අරාබිකා කුරුඳු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1950, stock: 50 },
-    { id: 4, cat: 'arabica', batch: 'B-01', nameEn: '100% Arabica Ginger Coffee Tablet', nameSi: '100% අරාබිකා ඉඟුරු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1860, stock: 50 },
-    { id: 5, cat: 'normal', batch: 'B-01', nameEn: 'Normal Dark Roasted Black Coffee', nameSi: 'සාමාන්‍ය තදින් බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1500, stock: 50 },
-    { id: 6, cat: 'normal', batch: 'B-01', nameEn: 'Normal Light Roasted Black Coffee', nameSi: 'සාමාන්‍ය ලාවට බැදපු කළු කෝපි', pack: '30-Tablet Pack', price: 1600, stock: 50 },
-    { id: 7, cat: 'normal', batch: 'B-01', nameEn: 'Normal Cinnamon Coffee Tablet', nameSi: 'සාමාන්‍ය කුරුඳු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1750, stock: 50 },
-    { id: 8, cat: 'normal', batch: 'B-01', nameEn: 'Normal Ginger Coffee Tablet', nameSi: 'සාමාන්‍ය ඉඟුරු කෝපි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1700, stock: 50 },
-    { id: 9, cat: 'herbal', batch: 'B-01', nameEn: 'Coriander (Kottamalli) Tablet', nameSi: 'කොත්තමල්ලි ටැබ්ලට්', pack: '30-Tablet Pack', price: 1500, stock: 50 },
-    { id: 10, cat: 'herbal', batch: 'B-01', nameEn: 'Pure Cinnamon Tablet (Cinnamon Only)', nameSi: 'පිරිසිදු කුරුඳු ටැබ්ලට් (කුරුඳු පමණි)', pack: '30-Tablet Pack', price: 1950, stock: 50 }
-  ];
+    document.querySelectorAll(
+        '#dashboard, #products, #otherPage'
+    ).forEach(section => section.classList.add('hidden'));
 
-  const DEFAULT_BRAND = {
-    companyName: 'Ceylon Coffee Tablet (Pvt) Ltd',
-    address: 'No. 173, Hepana, Pilimathalawa, Sri Lanka',
-    contact: 'ceyloncoffee.club',
-    logoDataUrl: ''
-  };
+    document.getElementById(page === 'dashboard' ? 'dashboard' :
+        page === 'products' ? 'products' : 'otherPage'
+    ).classList.remove('hidden');
 
-  const I18N = {
-    en: {
-      pos: 'Billing & POS',
-      variations: 'Variations & Prices',
-      sales: 'Sales & Saved Bills',
-      brand: 'Logo & Company',
-      selectProducts: 'Select Coffee & Herbal Tablet Variations',
-      custOrderInfo: 'Customer & Charges',
-      custName: 'Customer Name',
-      custPhone: 'Phone Number',
-      invDate: 'Date',
-      invNo: 'Invoice Number',
-      discountType: 'Discount Type',
-      discountVal: 'Discount Value',
-      delivery: 'Delivery Charges (LKR)',
-      liveBill: 'Live Bill / Invoice Preview',
-      clear: 'Clear',
-      docTitle: 'INVOICE',
-      noLabel: 'Invoice #:',
-      dateLabel: 'Date:',
-      billTo: 'Bill To',
-      langNote: 'Billing Language',
-      langValue: 'English',
-      thItem: 'Item / Variation',
-      thPack: 'Pack',
-      thQty: 'Qty',
-      thPrice: 'Price',
-      thTotal: 'Total',
-      subtotal: 'Subtotal',
-      discount: 'Discount',
-      deliveryLbl: 'Delivery Charges',
-      grandTotal: 'Grand Total',
-      footer: 'Thank you for choosing Ceylon Coffee Tablet (Pvt) Ltd!',
-      savePrint: 'Save & Print / PDF',
-      whatsapp: 'Send via WhatsApp',
-      saveSale: 'Save to Google Sheets',
-      emptyCart: 'No items added yet. Click "Add" on any variation.'
-    },
-    si: {
-      pos: 'බිල්පත් සහ POS',
-      variations: 'වර්ග සහ මිල ගණන්',
-      sales: 'විකුණුම් සහ සේව් කළ බිල්',
-      brand: 'ලෝගෝ සහ ආයතනය',
-      selectProducts: 'කෝපි සහ ඖෂධීය ටැබ්ලට් වර්ග තෝරන්න',
-      custOrderInfo: 'ගැනුම්කරුගේ විස්තර සහ ගාස්තු',
-      custName: 'ගැනුම්කරුගේ නම',
-      custPhone: 'දුරකථන අංකය',
-      invDate: 'දිනය',
-      invNo: 'බිල්පත් අංකය',
-      discountType: 'වට්ටම් වර්ගය',
-      discountVal: 'වට්ටම් අගය',
-      delivery: 'බෙදාහැරීමේ ගාස්තු (රු.)',
-      liveBill: 'බිල්පතේ සජීවී පෙරදසුන',
-      clear: 'හිස් කරන්න',
-      docTitle: 'බිල්පත (INVOICE)',
-      noLabel: 'බිල්පත් අංකය:',
-      dateLabel: 'දිනය:',
-      billTo: 'බිල්පත නිකුත් කළේ',
-      langNote: 'බිල්පත් භාෂාව',
-      langValue: 'සිංහල',
-      thItem: 'වර්ගය / විස්තරය',
-      thPack: 'ඇසුරුම',
-      thQty: 'ප්‍රමාණය',
-      thPrice: 'මිල',
-      thTotal: 'එකතුව',
-      subtotal: 'උප එකතුව',
-      discount: 'වට්ටම',
-      deliveryLbl: 'බෙදාහැරීමේ ගාස්තු',
-      grandTotal: 'මුළු එකතුව',
-      footer: 'Ceylon Coffee Tablet (Pvt) Ltd සමඟ එක්වූ ඔබට ස්තූතියි!',
-      savePrint: 'සේව් කර Print / PDF කරන්න',
-      whatsapp: 'WhatsApp මගින් යවන්න',
-      saveSale: 'Google Sheets වෙත සේව් කරන්න',
-      emptyCart: 'තවමත් භාණ්ඩ තෝරා නැත. වර්ගයක් මත "Add" ඔබන්න.'
-    }
-  };
-
-  let state = {
-    lang: localStorage.getItem(STORAGE_KEYS.LANG) || 'en',
-    category: 'all',
-    variations: JSON.parse(localStorage.getItem(STORAGE_KEYS.VARS)) || DEFAULT_VARIATIONS,
-    sales: JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES)) || [],
-    brand: { ...DEFAULT_BRAND, ...(JSON.parse(localStorage.getItem(STORAGE_KEYS.BRAND)) || {}) },
-    cart: [] // { id, qty, customPrice }
-  };
-
-  async function sendToGoogleSheet(payload) {
-    const statusPill = document.getElementById('sheetSyncStatus');
-    try {
-      statusPill.textContent = '↻ Saving to Sheet...';
-      await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      statusPill.textContent = '✓ Saved to Google Sheets';
-      return true;
-    } catch (err) {
-      statusPill.textContent = '⚠ Offline (Saved Locally)';
-      return false;
-    }
-  }
-
-  function showToast(msg) {
-    const el = document.getElementById('toastBox');
-    el.textContent = msg;
-    el.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
-  }
-
-  function persistAll() {
-    localStorage.setItem(STORAGE_KEYS.VARS, JSON.stringify(state.variations));
-    localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(state.sales));
-    localStorage.setItem(STORAGE_KEYS.BRAND, JSON.stringify(state.brand));
-    localStorage.setItem(STORAGE_KEYS.LANG, state.lang);
-  }
-
-  function nextInvoiceNumber() {
-    const seq = String(state.sales.length + 1).padStart(3, '0');
-    return `CCT-2026-${seq}`;
-  }
-
-  function setLang(lang) {
-    state.lang = lang;
-    persistAll();
-    document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
-    document.getElementById('btnLangSi').classList.toggle('active', lang === 'si');
-    applyTranslations();
-    renderProductCatalog();
-    renderInvoicePreview();
-  }
-
-  function applyTranslations() {
-    const t = I18N[state.lang];
-    document.getElementById('tabPos').textContent = t.pos;
-    document.getElementById('tabVariations').textContent = t.variations;
-    document.getElementById('tabSales').textContent = t.sales;
-    document.getElementById('tabBrand').textContent = t.brand;
-    document.getElementById('lblSelectProducts').textContent = t.selectProducts;
-    document.getElementById('lblCustomerOrderInfo').textContent = t.custOrderInfo;
-    document.getElementById('lblCustName').textContent = t.custName;
-    document.getElementById('lblCustPhone').textContent = t.custPhone;
-    document.getElementById('lblInvDate').textContent = t.invDate;
-    document.getElementById('lblInvNo').textContent = t.invNo;
-    document.getElementById('lblDiscountType').textContent = t.discountType;
-    document.getElementById('lblDiscountVal').textContent = t.discountVal;
-    document.getElementById('lblDelivery').textContent = t.delivery;
-    document.getElementById('lblLiveBill').textContent = t.liveBill;
-    document.getElementById('btnClearCart').textContent = t.clear;
-    document.getElementById('invDocTitle').textContent = t.docTitle;
-    document.getElementById('invTxtNoLabel').textContent = t.noLabel;
-    document.getElementById('invTxtDateLabel').textContent = t.dateLabel;
-    document.getElementById('invTxtBillTo').textContent = t.billTo;
-    document.getElementById('invTxtLangNote').textContent = t.langNote;
-    document.getElementById('invOutLang').textContent = t.langValue;
-    document.getElementById('thItem').textContent = t.thItem;
-    document.getElementById('thPack').textContent = t.thPack;
-    document.getElementById('thQty').textContent = t.thQty;
-    document.getElementById('thPrice').textContent = t.thPrice;
-    document.getElementById('thTotal').textContent = t.thTotal;
-    document.getElementById('lblSubtotal').textContent = t.subtotal;
-    document.getElementById('lblOutDiscount').textContent = t.discount;
-    document.getElementById('lblOutDelivery').textContent = t.deliveryLbl;
-    document.getElementById('lblGrandTotal').textContent = t.grandTotal;
-    document.getElementById('invFooterNote').textContent = t.footer;
-    document.getElementById('btnSavePrint').textContent = t.savePrint;
-    document.getElementById('btnWhatsApp').textContent = t.whatsapp;
-    document.getElementById('btnSaveSale').textContent = t.saveSale;
-  }
-
-  function switchTab(tabName) {
-    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
-    if (tabName === 'variations') renderVariationsTable();
-    if (tabName === 'sales') renderSalesTab();
-    if (tabName === 'brand') populateBrandInputs();
-  }
-
-  function setCategory(cat) {
-    state.category = cat;
-    document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
-    renderProductCatalog();
-  }
-
-  function getVarDisplayName(v) {
-    return state.lang === 'si' && v.nameSi ? v.nameSi : v.nameEn;
-  }
-
-  function renderProductCatalog() {
-    const q = (document.getElementById('productSearch').value || '').toLowerCase().trim();
-    const list = state.variations.filter(v => {
-      const catOk = state.category === 'all' || v.cat === state.category;
-      const text = `${v.nameEn} ${v.nameSi} ${v.pack} ${v.batch || ''}`.toLowerCase();
-      return catOk && (!q || text.includes(q));
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.remove('active');
     });
 
-    const box = document.getElementById('productCatalog');
-    box.innerHTML = list.map(v => {
-      const badgeClass = v.cat === 'arabica' ? 'badge-arabica' : v.cat === 'herbal' ? 'badge-herbal' : 'badge-normal';
-      const badgeText = v.cat === 'arabica' ? '100% Arabica' : v.cat === 'herbal' ? 'Herbal / Spice' : 'Normal';
-      return `
-        <div class="prod-card">
-          <div>
-            <span class="badge ${badgeClass}">${badgeText}</span>
-            <div class="prod-name">${getVarDisplayName(v)}</div>
-            <div class="prod-meta">${v.pack}${v.batch ? ` · ${escapeHtml(v.batch)}` : ''} · Stock: ${v.stock}</div>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <div class="prod-price">LKR ${Number(v.price || 0).toFixed(2)}</div>
-            <button class="btn btn-sm btn-accent" onclick="addToCart(${v.id})">+ Add</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
+    if(element) element.classList.add('active');
 
-  function addToCart(id) {
-    const prod = state.variations.find(v => v.id === id);
-    if (!prod) return;
-    const existing = state.cart.find(item => item.id === id);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      state.cart.push({ id: prod.id, qty: 1, customPrice: Number(prod.price || 0) });
-    }
-    renderInvoicePreview();
-    showToast(`${getVarDisplayName(prod)} added`);
-  }
-
-  function changeQty(id, delta) {
-    const idx = state.cart.findIndex(item => item.id === id);
-    if (idx === -1) return;
-    state.cart[idx].qty += delta;
-    if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-    renderInvoicePreview();
-  }
-
-  function updateCartItemPrice(id, val) {
-    const item = state.cart.find(c => c.id === id);
-    if (!item) return;
-    item.customPrice = Math.max(0, Number(val || 0));
-    renderInvoicePreview();
-  }
-
-  function clearCart() {
-    state.cart = [];
-    renderInvoicePreview();
-  }
-
-  function computeTotals() {
-    let subtotal = 0;
-    const rows = state.cart.map(c => {
-      const prod = state.variations.find(v => v.id === c.id) || { nameEn: 'Item', nameSi: 'භාණ්ඩය', pack: '-', price: 0, batch: '' };
-      const unitPrice = c.customPrice !== undefined ? Number(c.customPrice) : Number(prod.price || 0);
-      const lineTotal = unitPrice * c.qty;
-      subtotal += lineTotal;
-      return {
-        ...prod,
-        name: getVarDisplayName(prod),
-        qty: c.qty,
-        price: unitPrice,
-        lineTotal
-      };
-    });
-
-    const discType = document.getElementById('discountType').value;
-    const discVal = Math.max(0, Number(document.getElementById('discountVal').value || 0));
-    const discountAmt = discType === 'percent' ? (subtotal * discVal) / 100 : Math.min(subtotal, discVal);
-    const deliveryAmt = Math.max(0, Number(document.getElementById('deliveryVal').value || 0));
-    const grandTotal = Math.max(0, subtotal - discountAmt + deliveryAmt);
-
-    return { rows, subtotal, discountAmt, deliveryAmt, grandTotal };
-  }
-
-  function renderInvoicePreview() {
-    const b = state.brand;
-    document.getElementById('headerCompanyName').textContent = b.companyName;
-    document.getElementById('headerCompanyAddr').textContent = b.address;
-    document.getElementById('invCompanyName').textContent = b.companyName;
-    document.getElementById('invCompanyAddr').textContent = b.address;
-    document.getElementById('invCompanyContact').textContent = b.contact;
-
-    const logoHtml = b.logoDataUrl ? `<img src="${b.logoDataUrl}" alt="Logo" />` : 'CCT';
-    document.getElementById('headerLogoBox').innerHTML = logoHtml;
-    document.getElementById('invLogoBox').innerHTML = logoHtml;
-
-    const invNo = document.getElementById('invNo').value || nextInvoiceNumber();
-    const invDate = document.getElementById('invDate').value || new Date().toISOString().slice(0, 10);
-    const custName = document.getElementById('custName').value || '-';
-    const custPhone = document.getElementById('custPhone').value || '-';
-
-    document.getElementById('invOutNo').textContent = invNo;
-    document.getElementById('invOutDate').textContent = invDate;
-    document.getElementById('invOutCustName').textContent = custName;
-    document.getElementById('invOutCustPhone').textContent = custPhone;
-
-    const { rows, subtotal, discountAmt, deliveryAmt, grandTotal } = computeTotals();
-    const tbody = document.getElementById('cartBody');
-
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777; padding:16px;">${I18N[state.lang].emptyCart}</td></tr>`;
-    } else {
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td><strong>${r.name}</strong>${r.batch ? `<div style="font-size:11px; color:#6b5a4e;">Batch: ${escapeHtml(r.batch)}</div>` : ''}</td>
-          <td>${r.pack}</td>
-          <td>
-            <div class="qty-box">
-              <button class="qty-btn" onclick="changeQty(${r.id}, -1)">-</button>
-              <span>${r.qty}</span>
-              <button class="qty-btn" onclick="changeQty(${r.id}, 1)">+</button>
-            </div>
-          </td>
-          <td>
-            <input type="number" step="any" class="mini-num" value="${r.price}" onchange="updateCartItemPrice(${r.id}, this.value)" title="Edit batch unit price" />
-          </td>
-          <td style="text-align:right;"><strong>${r.lineTotal.toFixed(2)}</strong></td>
-        </tr>
-      `).join('');
-    }
-
-    document.getElementById('outSubtotal').textContent = `LKR ${subtotal.toFixed(2)}`;
-    document.getElementById('outDiscount').textContent = `- LKR ${discountAmt.toFixed(2)}`;
-    document.getElementById('outDelivery').textContent = `LKR ${deliveryAmt.toFixed(2)}`;
-    document.getElementById('outGrandTotal').textContent = `LKR ${grandTotal.toFixed(2)}`;
-  }
-
-  async function recordSaleOnly() {
-    if (!state.cart.length) {
-      showToast('Add at least one item first');
-      return;
-    }
-    const { rows, subtotal, discountAmt, deliveryAmt, grandTotal } = computeTotals();
-    const invNo = document.getElementById('invNo').value || nextInvoiceNumber();
-    const invDate = document.getElementById('invDate').value || new Date().toISOString().slice(0, 10);
-    const custName = document.getElementById('custName').value.trim() || 'Walk-in Customer';
-    const custPhone = document.getElementById('custPhone').value.trim() || '-';
-    const itemsSummary = rows.map(r => `${r.name} [${r.pack}] x${r.qty} @${r.price}`).join('; ');
-
-    rows.forEach(r => {
-      const target = state.variations.find(v => v.id === r.id);
-      if (target) target.stock = Math.max(0, Number(target.stock || 0) - r.qty);
-    });
-
-    const synced = await sendToGoogleSheet({
-      sheet: 'Invoices',
-      headers: [
-        'Timestamp',
-        'Invoice #',
-        'Date',
-        'Customer',
-        'Phone',
-        'Language',
-        'Items',
-        'Subtotal (LKR)',
-        'Discount (LKR)',
-        'Delivery (LKR)',
-        'Grand Total (LKR)'
-      ],
-      row: [
-        new Date().toISOString(),
-        invNo,
-        invDate,
-        custName,
-        custPhone,
-        state.lang.toUpperCase(),
-        itemsSummary,
-        Number(subtotal.toFixed(2)),
-        Number(discountAmt.toFixed(2)),
-        Number(deliveryAmt.toFixed(2)),
-        Number(grandTotal.toFixed(2))
-      ]
-    });
-
-    state.sales.unshift({
-      invNo,
-      date: invDate,
-      customer: custName,
-      phone: custPhone,
-      lang: state.lang.toUpperCase(),
-      itemsDetail: rows.map(r => ({
-        name: r.name,
-        pack: r.pack,
-        batch: r.batch || '',
-        qty: r.qty,
-        price: r.price,
-        lineTotal: r.lineTotal
-      })),
-      itemsSummary,
-      subtotal: subtotal.toFixed(2),
-      discountAmt: discountAmt.toFixed(2),
-      deliveryAmt: deliveryAmt.toFixed(2),
-      grandTotal: grandTotal.toFixed(2),
-      synced: synced ? 'Synced' : 'Local'
-    });
-
-    persistAll();
-    document.getElementById('invNo').value = nextInvoiceNumber();
-    renderProductCatalog();
-    renderInvoicePreview();
-    showToast(synced ? `Saved ${invNo} to Google Sheets!` : `Saved ${invNo} locally`);
-  }
-
-  async function saveAndPrintInvoice() {
-    if (state.cart.length) await recordSaleOnly();
-    document.body.classList.remove('printing-modal');
-    window.print();
-  }
-
-  function shareWhatsApp() {
-    const { rows, grandTotal } = computeTotals();
-    const invNo = document.getElementById('invNo').value || nextInvoiceNumber();
-    const lines = [
-      `*${state.brand.companyName}*`,
-      `Invoice: ${invNo}`,
-      ...rows.map(r => `• ${r.name} (${r.pack}) x${r.qty} = LKR ${r.lineTotal.toFixed(2)}`),
-      `*Total: LKR ${grandTotal.toFixed(2)}*`
-    ];
-    const phoneDigits = (document.getElementById('custPhone').value || '').replace(/\D/g, '');
-    const url = phoneDigits
-      ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(lines.join('\n'))}`
-      : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
-    window.open(url, '_blank');
-  }
-
-  function addVariation() {
-    const nameEn = document.getElementById('newVarNameEn').value.trim();
-    const nameSi = document.getElementById('newVarNameSi').value.trim();
-    const cat = document.getElementById('newVarCat').value;
-    const pack = document.getElementById('newVarPack').value.trim() || '30-Tablet Pack';
-    const batch = document.getElementById('newVarBatch').value.trim();
-    const price = Number(document.getElementById('newVarPrice').value || 0);
-    const stock = Number(document.getElementById('newVarStock').value || 0);
-
-    if (!nameEn && !nameSi) {
-      showToast('Enter a variation name');
-      return;
-    }
-
-    const nextId = state.variations.reduce((m, v) => Math.max(m, v.id), 0) + 1;
-    const newItem = {
-      id: nextId,
-      cat,
-      batch,
-      nameEn: nameEn || nameSi,
-      nameSi: nameSi || nameEn,
-      pack,
-      price,
-      stock
-    };
-    state.variations.push(newItem);
-
-    sendToGoogleSheet({
-      sheet: 'Variations',
-      headers: ['Timestamp', 'ID', 'Category', 'Batch', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
-      row: [new Date().toISOString(), newItem.id, newItem.cat, newItem.batch, newItem.nameEn, newItem.nameSi, newItem.pack, newItem.price, newItem.stock]
-    });
-
-    persistAll();
-    document.getElementById('newVarNameEn').value = '';
-    document.getElementById('newVarNameSi').value = '';
-    document.getElementById('newVarBatch').value = '';
-    document.getElementById('newVarPrice').value = '';
-    renderVariationsTable();
-    renderProductCatalog();
-    showToast('New variation / batch added & synced');
-  }
-
-  function renderVariationsTable() {
-    const body = document.getElementById('variationsManageBody');
-    body.innerHTML = state.variations.map(v => `
-      <tr data-id="${v.id}">
-        <td>${v.cat}</td>
-        <td><input type="text" class="form-input v-batch" value="${escapeHtml(v.batch || '')}" style="width:100px;" placeholder="Batch" /></td>
-        <td><input type="text" class="form-input v-en" value="${escapeHtml(v.nameEn)}" style="min-width:190px;" /></td>
-        <td><input type="text" class="form-input v-si" value="${escapeHtml(v.nameSi)}" style="min-width:190px;" /></td>
-        <td><input type="text" class="form-input v-pack" value="${escapeHtml(v.pack)}" style="width:130px;" /></td>
-        <td><input type="number" step="any" class="form-input v-price" value="${v.price}" style="width:110px;" /></td>
-        <td><input type="number" step="1" class="form-input v-stock" value="${v.stock}" style="width:85px;" /></td>
-        <td><button class="btn btn-sm btn-danger" onclick="deleteVariation(${v.id})">Delete</button></td>
-      </tr>
-    `).join('');
-  }
-
-  async function saveAllVariationEdits() {
-    document.querySelectorAll('#variationsManageBody tr').forEach(tr => {
-      const id = Number(tr.dataset.id);
-      const item = state.variations.find(v => v.id === id);
-      if (!item) return;
-      item.batch = tr.querySelector('.v-batch').value.trim();
-      item.nameEn = tr.querySelector('.v-en').value.trim() || item.nameEn;
-      item.nameSi = tr.querySelector('.v-si').value.trim() || item.nameSi;
-      item.pack = tr.querySelector('.v-pack').value.trim() || item.pack;
-      item.price = Number(tr.querySelector('.v-price').value || 0);
-      item.stock = Number(tr.querySelector('.v-stock').value || 0);
-    });
-    persistAll();
-    renderProductCatalog();
-    renderInvoicePreview();
-
-    for (const v of state.variations) {
-      await sendToGoogleSheet({
-        sheet: 'Variations',
-        headers: ['Timestamp', 'ID', 'Category', 'Batch', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
-        row: [new Date().toISOString(), v.id, v.cat, v.batch || '', v.nameEn, v.nameSi, v.pack, v.price, v.stock]
-      });
-    }
-    showToast('Prices, batches & stock saved to Google Sheets');
-  }
-
-  function deleteVariation(id) {
-    state.variations = state.variations.filter(v => v.id !== id);
-    persistAll();
-    renderVariationsTable();
-    renderProductCatalog();
-    showToast('Variation removed');
-  }
-
-  function renderSalesTab() {
-    document.getElementById('statInvCount').textContent = state.sales.length;
-    const totalVal = state.sales.reduce((sum, s) => sum + Number(s.grandTotal || 0), 0);
-    document.getElementById('statSalesTotal').textContent = `LKR ${totalVal.toFixed(2)}`;
-    document.getElementById('statVarCount').textContent = state.variations.length;
-
-    const body = document.getElementById('salesHistoryBody');
-    body.innerHTML = state.sales.map((s, idx) => `
-      <tr>
-        <td><button class="btn btn-sm btn-primary" onclick="openSingleInvoice(${idx})">View</button></td>
-        <td><strong>${escapeHtml(s.invNo)}</strong></td>
-        <td>${escapeHtml(s.date)}</td>
-        <td>${escapeHtml(s.customer)}</td>
-        <td>${escapeHtml(s.phone)}</td>
-        <td>${escapeHtml(s.itemsSummary)}</td>
-        <td><strong>LKR ${Number(s.grandTotal).toFixed(2)}</strong></td>
-        <td>${s.synced || 'Synced'}</td>
-      </tr>
-    `).join('');
-  }
-
-  function openSingleInvoice(index) {
-    const s = state.sales[index];
-    if (!s) return;
-    const b = state.brand;
-    const logoHtml = b.logoDataUrl ? `<img src="${b.logoDataUrl}" alt="Logo" />` : 'CCT';
-
-    const itemsRowsHtml = Array.isArray(s.itemsDetail) && s.itemsDetail.length
-      ? s.itemsDetail.map(item => `
-          <tr>
-            <td><strong>${escapeHtml(item.name)}</strong>${item.batch ? ` <span style="font-size:11px; color:#666;">(${escapeHtml(item.batch)})</span>` : ''}</td>
-            <td>${escapeHtml(item.pack)}</td>
-            <td>${item.qty}</td>
-            <td>${Number(item.price).toFixed(2)}</td>
-            <td style="text-align:right;"><strong>${Number(item.lineTotal).toFixed(2)}</strong></td>
-          </tr>
-        `).join('')
-      : `<tr><td colspan="5">${escapeHtml(s.itemsSummary)}</td></tr>`;
-
-    document.getElementById('modalInvoiceContent').innerHTML = `
-      <div class="invoice-sheet">
-        <div class="inv-top">
-          <div class="inv-brand">
-            <div class="inv-logo">${logoHtml}</div>
-            <div>
-              <div style="font-weight:700; font-size:16px;">${escapeHtml(b.companyName)}</div>
-              <div style="font-size:12px; color:#555;">${escapeHtml(b.address)}</div>
-              <div style="font-size:12px; color:#555;">${escapeHtml(b.contact || '')}</div>
-            </div>
-          </div>
-          <div style="text-align:right; font-size:12px;">
-            <div style="font-weight:700; font-size:15px; color:var(--espresso);">INVOICE</div>
-            <div><strong>Invoice #:</strong> ${escapeHtml(s.invNo)}</div>
-            <div><strong>Date:</strong> ${escapeHtml(s.date)}</div>
-          </div>
-        </div>
-
-        <div class="inv-meta-grid">
-          <div>
-            <div style="font-size:11px; color:#666;">Bill To</div>
-            <div style="font-weight:700;">${escapeHtml(s.customer)}</div>
-            <div>${escapeHtml(s.phone)}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:11px; color:#666;">Status</div>
-            <div style="font-weight:600;">${escapeHtml(s.synced || 'Recorded')}</div>
-          </div>
-        </div>
-
-        <table class="cart-table">
-          <thead>
-            <tr>
-              <th>Item / Variation</th>
-              <th>Pack</th>
-              <th>Qty</th>
-              <th>Price</th>
-              <th style="text-align:right;">Total</th>
-            </tr>
-          </thead>
-          <tbody>${itemsRowsHtml}</tbody>
-        </table>
-
-        <div class="inv-totals">
-          <div class="inv-total-row">
-            <span>Subtotal</span>
-            <strong>LKR ${Number(s.subtotal || s.grandTotal || 0).toFixed(2)}</strong>
-          </div>
-          <div class="inv-total-row">
-            <span>Discount</span>
-            <span>- LKR ${Number(s.discountAmt || 0).toFixed(2)}</span>
-          </div>
-          <div class="inv-total-row">
-            <span>Delivery Charges</span>
-            <span>LKR ${Number(s.deliveryAmt || 0).toFixed(2)}</span>
-          </div>
-          <div class="inv-total-row inv-grand">
-            <span>Grand Total</span>
-            <span>LKR ${Number(s.grandTotal || 0).toFixed(2)}</span>
-          </div>
-        </div>
-
-        <div style="margin-top:16px; padding-top:10px; border-top:1px dashed #ccc; font-size:12px; text-align:center; color:#555;">
-          Thank you for choosing Ceylon Coffee Tablet (Pvt) Ltd!
-        </div>
-      </div>
-    `;
-
-    document.getElementById('btnModalWhatsApp').onclick = () => {
-      const lines = [
-        `*${b.companyName}*`,
-        `Invoice: ${s.invNo}`,
-        `Date: ${s.date}`,
-        `Customer: ${s.customer}`,
-        `Items: ${s.itemsSummary}`,
-        `*Grand Total: LKR ${Number(s.grandTotal).toFixed(2)}*`
-      ];
-      const digits = (s.phone || '').replace(/\D/g, '');
-      const url = digits
-        ? `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`
-        : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
-      window.open(url, '_blank');
+    const names = {
+        dashboard: 'Business Dashboard',
+        products: 'Product Management',
+        sales: 'Sales & POS',
+        inventory: 'Inventory Management',
+        production: 'Production Management',
+        finance: 'Finance Management',
+        customers: 'Customer Management',
+        suppliers: 'Supplier Management',
+        reports: 'Business Reports',
+        settings: 'System Settings'
     };
 
-    document.getElementById('invoiceModal').classList.add('open');
-  }
+    document.getElementById('pageTitle').innerText =
+        names[page] || 'Management';
 
-  function closeInvoiceModal() {
-    document.getElementById('invoiceModal').classList.remove('open');
-  }
+    if(page !== 'dashboard' && page !== 'products') {
+        document.getElementById('otherTitle').innerText =
+            names[page] || page;
+    }
+}
 
-  function printModalInvoice() {
-    document.body.classList.add('printing-modal');
-    window.print();
-    setTimeout(() => document.body.classList.remove('printing-modal'), 500);
-  }
+function showProductForm() {
+    document.getElementById('productForm').classList.remove('hidden');
+}
 
-  function downloadCSV(filename, rows) {
-    const csv = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
-  }
+function hideProductForm() {
+    document.getElementById('productForm').classList.add('hidden');
+}
 
-  function exportSalesCSV() {
-    downloadCSV('ceylon_coffee_tablet_sales.csv', [
-      ['Invoice No', 'Date', 'Customer', 'Phone', 'Items', 'Grand Total (LKR)'],
-      ...state.sales.map(s => [s.invNo, s.date, s.customer, s.phone, s.itemsSummary, s.grandTotal])
-    ]);
-  }
-
-  function exportVariationsCSV() {
-    downloadCSV('ceylon_coffee_tablet_variations.csv', [
-      ['ID', 'Category', 'Batch', 'Name (EN)', 'Name (SI)', 'Pack Size', 'Price (LKR)', 'Stock'],
-      ...state.variations.map(v => [v.id, v.cat, v.batch || '', v.nameEn, v.nameSi, v.pack, v.price, v.stock])
-    ]);
-  }
-
-  function exportFullBackupJSON() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'ceylon_coffee_tablet_backup.json';
-    a.click();
-  }
-
-  function clearSalesHistory() {
-    state.sales = [];
-    persistAll();
-    renderSalesTab();
-    showToast('Local sales log cleared (Google Sheet data remains safe)');
-  }
-
-  function populateBrandInputs() {
-    document.getElementById('cfgCompanyName').value = state.brand.companyName;
-    document.getElementById('cfgCompanyAddr').value = state.brand.address;
-    document.getElementById('cfgCompanyContact').value = state.brand.contact;
-  }
-
-  function handleLogoUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      state.brand.logoDataUrl = reader.result;
-      persistAll();
-      renderInvoicePreview();
-      showToast('Logo uploaded');
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function saveBrandSettings() {
-    state.brand.companyName = document.getElementById('cfgCompanyName').value.trim() || DEFAULT_BRAND.companyName;
-    state.brand.address = document.getElementById('cfgCompanyAddr').value.trim() || DEFAULT_BRAND.address;
-    state.brand.contact = document.getElementById('cfgCompanyContact').value.trim();
-    persistAll();
-    renderInvoicePreview();
-    showToast('Company settings saved');
-  }
-
-  function resetDefaults() {
-    state.variations = DEFAULT_VARIATIONS;
-    persistAll();
-    renderProductCatalog();
-    renderVariationsTable();
-    showToast('Default variations restored');
-  }
-
-  function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-
-  // Init
-  document.getElementById('invDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('invNo').value = nextInvoiceNumber();
-  setLang(state.lang);
 </script>
+
 </body>
 </html>
